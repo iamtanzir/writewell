@@ -1,4 +1,3 @@
-import { useServerFn } from "@tanstack/react-start";
 import { Check, ClipboardCopy, Loader2, RotateCcw, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -16,7 +15,7 @@ import {
   type GrammarMatch,
   type IssueCategory,
 } from "@/lib/grammar";
-import { checkText } from "@/lib/grammar.functions";
+import type { CheckInput, CheckResult } from "@/lib/languagetool";
 import { cn } from "@/lib/utils";
 
 import { ISSUE_STYLES, LANGUAGES, SAMPLE_TEXT } from "./issue-styles";
@@ -26,9 +25,16 @@ type Filter = "all" | IssueCategory;
 
 const CHECK_DELAY_MS = 900;
 
-export function GrammarChecker() {
-  const check = useServerFn(checkText);
-  const [text, setText] = useState("");
+type GrammarCheckerProps = {
+  /** Runs the check: on the website through the server, in the apps directly. */
+  check: (input: CheckInput) => Promise<CheckResult>;
+  initialText?: string;
+};
+
+export function GrammarChecker({ check: checkProp, initialText = "" }: GrammarCheckerProps) {
+  const checkRef = useRef(checkProp);
+  checkRef.current = checkProp;
+  const [text, setText] = useState(initialText);
   const [language, setLanguage] = useState("auto");
   const [matches, setMatches] = useState<GrammarMatch[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
@@ -58,7 +64,7 @@ export function GrammarChecker() {
     const timer = setTimeout(async () => {
       const sent = text.slice(0, MAX_TEXT_LENGTH);
       try {
-        const result = await check({ data: { text: sent, language } });
+        const result = await checkRef.current({ text: sent, language });
         if (requestId !== requestRef.current || textRef.current.slice(0, MAX_TEXT_LENGTH) !== sent) return;
         setMatches(result.matches);
         setDetected(result.detectedLanguage);
@@ -71,7 +77,7 @@ export function GrammarChecker() {
       }
     }, CHECK_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [text, language, check, checkNonce]);
+  }, [text, language, checkNonce]);
 
   const visible = useMemo(
     () =>

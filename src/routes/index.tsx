@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { BookOpenCheck, Globe2, Lock, PenLine, SpellCheck2, Sparkles, Zap } from "lucide-react";
+import { useCallback } from "react";
 
+import { DeveloperCredit, Logo, SupportButton } from "@/components/brand";
 import { GrammarChecker } from "@/components/checker/GrammarChecker";
+import { PlatformsSection } from "@/components/PlatformsSection";
+import { checkText } from "@/lib/grammar.functions";
+import type { CheckInput } from "@/lib/languagetool";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const TITLE = "Writewell — Free Grammar Checker, 100% Free, No Sign-up";
@@ -49,23 +55,18 @@ const FAQ = [
     a: "Up to 20,000 characters per check — roughly 3,000 words. For longer documents, check them section by section.",
   },
   {
+    q: "Can I use Writewell on my phone or computer?",
+    a: "Yes. There are free apps for Windows, macOS, Linux and Android, browser extensions for Chrome, Edge, Brave, Opera, Vivaldi and Firefox, and you can add the website to your iPhone or iPad home screen.",
+  },
+  {
     q: "Which languages are supported?",
     a: "More than 20, including English, Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian. Leave it on Auto-detect or pick one from the menu under the editor.",
   },
 ];
 
-function Logo() {
-  return (
-    <a href="#top" className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <PenLine className="h-4 w-4" strokeWidth={2.5} />
-      </span>
-      <span className="font-display text-xl font-bold tracking-tight">writewell</span>
-    </a>
-  );
-}
-
 function Index() {
+  const checkOnServer = useServerFn(checkText);
+  const check = useCallback((input: CheckInput) => checkOnServer({ data: input }), [checkOnServer]);
   return (
     <div id="top" className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
@@ -74,14 +75,18 @@ function Index() {
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
             <a href="#features" className="hover:text-foreground">Features</a>
             <a href="#how" className="hover:text-foreground">How it works</a>
+            <a href="#apps" className="hover:text-foreground">Apps</a>
             <a href="#faq" className="hover:text-foreground">FAQ</a>
           </nav>
-          <a
-            href="#checker"
-            className="ml-auto inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Check my text <span className="ml-1 font-normal opacity-80">It's free</span>
-          </a>
+          <div className="ml-auto flex items-center gap-2">
+            <SupportButton compact />
+            <a
+              href="#checker"
+              className="hidden h-9 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
+            >
+              Check my text <span className="ml-1 font-normal opacity-80">It's free</span>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -102,7 +107,7 @@ function Index() {
             </p>
           </div>
           <div id="checker" className="mt-12 scroll-mt-24">
-            <GrammarChecker />
+            <GrammarChecker check={check} />
           </div>
         </section>
 
@@ -144,6 +149,8 @@ function Index() {
           </div>
         </section>
 
+        <PlatformsSection />
+
         <section id="faq" className="scroll-mt-16 px-5 py-20">
           <div className="mx-auto max-w-3xl">
             <h2 className="text-center text-3xl font-extrabold sm:text-5xl">Questions, answered</h2>
@@ -160,10 +167,14 @@ function Index() {
       </main>
 
       <footer className="border-t bg-card px-5 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-muted-foreground sm:flex-row">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 text-sm text-muted-foreground md:flex-row">
           <Logo />
-          <p>© {new Date().getFullYear()} Writewell · Free grammar checking for everyone.</p>
+          <DeveloperCredit />
+          <SupportButton />
         </div>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Writewell · Free grammar checking for everyone.
+        </p>
       </footer>
     </div>
   );
