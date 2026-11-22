@@ -1,10 +1,5 @@
 # Writewell
 
-https://www.grammarly.com/grammar-check?authCompleted=true
-I want this apps 100% free; kindly clone it properly way
-
-This project was built with [Lovable](https://lovable.dev).
-
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ed1cd1cd-87ef-49d6-9c4a-74e40a9406dd).
