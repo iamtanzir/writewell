@@ -175,6 +175,16 @@ function Index() {
         <p className="mt-6 text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Writewell · Free grammar checking for everyone.
         </p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Developed by{" "}
+          <a href="https://github.com/iamtanzir" target="_blank" rel="noreferrer" className="underline">
+            Tanzir Ahmed
+          </a>{" "}
+          ·{" "}
+          <a href="https://www.supportkori.com/tanzirahmed" target="_blank" rel="noreferrer" className="underline">
+            Support (buy coffee)
+          </a>
+        </p>
       </footer>
     </div>
   );
