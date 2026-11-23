@@ -9,3 +9,5 @@ Support (buy coffee): https://www.supportkori.com/tanzirahmed
 - Grammar checking calls the free public LanguageTool API from the `checkText` server function in `src/lib/grammar.functions.ts`; keeps the app free with no API key and avoids browser CORS/rate issues.
 - Pure text logic (applying fixes, scoring, categories) lives in `src/lib/grammar.ts` and is covered by `src/test/grammar.test.ts`; keep UI-free logic there so it stays testable.
 - The editor draws underlines with a transparent textarea over a mirrored backdrop (`.editor-layer` in styles.css); both layers must share identical font, padding and wrapping.
+- Website checks run through the `checkText` server function; desktop, Android and extension builds share the client-only shell in `src/standalone/` that calls `runLanguageToolCheck` directly, so all platforms reuse one checker component (`GrammarChecker` takes a `check` prop).
+- Platform packaging lives in `platforms/` with build scripts in `scripts/`; the standalone shell builds as a classic script with relative paths so it loads from file://, Android assets and extension pages.

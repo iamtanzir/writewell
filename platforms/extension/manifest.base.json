@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Writewell — Free Grammar Checker",
+  "short_name": "Writewell",
+  "version": "1.0.0",
+  "description": "100% free grammar, spelling and punctuation checker for 20+ languages. No sign-up. By Tanzir Ahmed.",
+  "homepage_url": "https://github.com/iamtanzir",
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "action": {
+    "default_title": "Open Writewell",
+    "default_icon": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png" }
+  },
+  "permissions": ["contextMenus"],
+  "host_permissions": ["https://api.languagetool.org/*"]
+}

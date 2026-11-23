@@ -1,15 +1,93 @@
-import { Apple, Chrome, Globe, Monitor, Smartphone } from "lucide-react";
+import { Apple, Chrome, Download, Github, Globe, Monitor, Smartphone, Terminal } from "lucide-react";
+import type { ComponentType } from "react";
+import { toast } from "sonner";
 
-const PLATFORMS = [
-  { icon: Monitor, title: "Windows", body: "Native desktop app — free." },
-  { icon: Apple, title: "macOS", body: "Native desktop app — free." },
-  { icon: Globe, title: "Linux", body: "Native desktop app — free." },
-  { icon: Smartphone, title: "Android", body: "Native mobile app — free." },
-  { icon: Apple, title: "iOS", body: "Add to Home Screen (PWA) — free." },
-  { icon: Chrome, title: "Chrome / Edge / Brave", body: "Browser extension — free." },
-  { icon: Globe, title: "Firefox", body: "Browser extension — free." },
-  { icon: Globe, title: "All browsers", body: "PWA install — works everywhere." },
+import { DEVELOPER } from "@/lib/credits";
+
+type Platform = {
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  body: string;
+  steps: string;
+  action: { kind: "download"; file: string; label: string } | { kind: "link"; href: string; label: string } | { kind: "none" };
+};
+
+const PLATFORMS: Platform[] = [
+  {
+    icon: Smartphone,
+    title: "Android",
+    body: "Free app for phones and tablets (Android 7+).",
+    steps: "Open the file and allow installing from your browser. Share any text to Writewell to check it.",
+    action: { kind: "download", file: "Writewell-Android.apk", label: "Download APK" },
+  },
+  {
+    icon: Apple,
+    title: "iPhone & iPad",
+    body: "Install it from Safari — no App Store needed.",
+    steps: "Open this website in Safari, tap Share, then “Add to Home Screen”.",
+    action: { kind: "none" },
+  },
+  {
+    icon: Chrome,
+    title: "Chrome, Edge, Brave, Opera, Vivaldi",
+    body: "Browser extension with right-click “Check with Writewell”.",
+    steps: "Unzip, open the extensions page, turn on Developer mode, click “Load unpacked” and pick the folder.",
+    action: { kind: "download", file: "Writewell-Extension-chromium.zip", label: "Download extension" },
+  },
+  {
+    icon: Globe,
+    title: "Firefox",
+    body: "Browser extension for Firefox 115 and newer.",
+    steps: "Open about:debugging → This Firefox → “Load Temporary Add-on” and choose the ZIP.",
+    action: { kind: "download", file: "Writewell-Extension-firefox.zip", label: "Download extension" },
+  },
+  {
+    icon: Monitor,
+    title: "Windows",
+    body: "Desktop app for Windows 10 and 11 (64-bit).",
+    steps: "Unzip and run Writewell.exe. If SmartScreen appears, choose “More info” → “Run anyway”.",
+    action: { kind: "link", href: DEVELOPER.releases, label: "Get it on GitHub" },
+  },
+  {
+    icon: Apple,
+    title: "macOS",
+    body: "Desktop app for Apple Silicon and Intel Macs.",
+    steps: "Unzip, move Writewell to Applications, then right-click → Open the first time.",
+    action: { kind: "link", href: DEVELOPER.releases, label: "Get it on GitHub" },
+  },
+  {
+    icon: Terminal,
+    title: "Linux",
+    body: "Desktop app for 64-bit Linux.",
+    steps: "Extract the archive and run ./Writewell inside the folder.",
+    action: { kind: "link", href: DEVELOPER.releases, label: "Get it on GitHub" },
+  },
+  {
+    icon: Globe,
+    title: "Safari & any browser",
+    body: "Use the website, or install it as an app.",
+    steps: "Safari on Mac: File → “Add to Dock”. Chrome or Edge: the install icon in the address bar.",
+    action: { kind: "none" },
+  },
 ];
+
+// Fetch then save, so downloads also work inside embedded previews.
+async function downloadFile(file: string) {
+  try {
+    const res = await fetch(`/downloads/${file}`);
+    if (!res.ok) throw new Error(String(res.status));
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  } catch {
+    toast.error("The download didn't start. Please try again.");
+  }
+}
 
 export function PlatformsSection() {
   return (
@@ -19,16 +97,37 @@ export function PlatformsSection() {
           Use Writewell everywhere — 100% free
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">
-          Native apps for Windows, macOS, Linux and Android, browser extensions, and a PWA for iPhone and iPad. No sign-up, no paywall.
+          Apps for Android, Windows, macOS and Linux, extensions for every major browser, and a home-screen app for
+          iPhone and iPad. No sign-up, no paywall.
         </p>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PLATFORMS.map((p) => (
-            <div key={p.title} className="rounded-2xl border bg-background p-6">
+            <div key={p.title} className="flex flex-col rounded-2xl border bg-background p-6">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-primary">
                 <p.icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 text-xl font-bold">{p.title}</h3>
+              <h3 className="mt-5 text-lg font-bold leading-snug">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+              <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{p.steps}</p>
+              {p.action.kind === "download" && (
+                <button
+                  type="button"
+                  onClick={() => p.action.kind === "download" && downloadFile(p.action.file)}
+                  className="mt-5 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  <Download className="h-4 w-4" /> {p.action.label}
+                </button>
+              )}
+              {p.action.kind === "link" && (
+                <a
+                  href={p.action.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors hover:bg-accent"
+                >
+                  <Github className="h-4 w-4" /> {p.action.label}
+                </a>
+              )}
             </div>
           ))}
         </div>

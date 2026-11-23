@@ -56,15 +56,33 @@ npm test        # run tests
 
 ## 📦 Downloads
 
-All platforms & browsers: **[Releases](https://github.com/iamtanzir/writewell/releases/tag/v1.0.0-delivery)**
+All files: **[GitHub Releases](https://github.com/iamtanzir/writewell/releases)**
 
-| Platform | File |
-|---|---|
-| 🤖 Android | `writewell.apk` |
-| 🪟 Windows | `writewell.exe` (+ bundled web app) |
-| 🦀 Rust (CLI) | `writewell.exe` (Rust edition) |
-| 🌐 Browser | Universal MV3 extension (Chrome/Edge/Firefox) |
-| 📱 iOS / 🍎 macOS / 🐧 Linux | PWA + build guides |
+| Platform | File | How to install |
+|---|---|---|
+| 🤖 Android 7+ | `Writewell-Android.apk` | Open the file, allow installing from your browser |
+| 🪟 Windows 10/11 | `Writewell-Windows-x64.zip` | Unzip → run `Writewell.exe` |
+| 🍎 macOS (M1–M4) | `Writewell-macOS-AppleSilicon.zip` | Unzip → move to Applications → right-click → Open |
+| 🍎 macOS (Intel) | `Writewell-macOS-Intel.zip` | Same as above |
+| 🐧 Linux x64 | `Writewell-Linux-x64.tar.gz` | Extract → run `./Writewell` |
+| 🌐 Chrome · Edge · Brave · Opera · Vivaldi | `Writewell-Extension-chromium.zip` | Unzip → extensions page → Developer mode → Load unpacked |
+| 🦊 Firefox 115+ | `Writewell-Extension-firefox.zip` | `about:debugging` → Load Temporary Add-on |
+| 📱 iPhone / iPad | — | Open the website in Safari → Share → Add to Home Screen |
+| 🧭 Safari (Mac) | — | Open the website → File → Add to Dock |
+
+---
+
+## 🏗️ Build every platform yourself
+
+```sh
+npm i
+bash scripts/build-standalone.sh   # app shell used by all packages
+bash scripts/build-extension.sh    # → release/extension/
+bash scripts/build-desktop.sh      # → release/desktop/ (Windows, macOS, Linux)
+ANDROID_SDK_ROOT=~/Android/Sdk bash scripts/build-android.sh   # → release/android/
+```
+
+See [`platforms/README.md`](platforms/README.md) for details, including iOS.
 
 ---
 
