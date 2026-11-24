@@ -7,7 +7,7 @@ ROOT="$PWD"
 STAGE="${STAGE_DIR:-/tmp/writewell-source}/writewell"
 rm -rf "$(dirname "$STAGE")" && mkdir -p "$STAGE" "$ROOT/release"
 git ls-files --cached --others --exclude-standard \
-  | grep -vE '^(\.env$|\.lovable/|release/|dist|\.output/|tsconfig\.tsbuildinfo$|platforms/android/.*\.keystore$)' \
+  | grep -vE '^(\.env$|release/|dist|\.output/|tsconfig\.tsbuildinfo$|platforms/android/.*\.keystore$)' \
   > /tmp/writewell-files.txt
 rsync -a --files-from=/tmp/writewell-files.txt "$ROOT/" "$STAGE/"
 
