@@ -12,7 +12,7 @@ type Platform = {
   action: { kind: "download"; file: string; label: string } | { kind: "link"; href: string; label: string; web?: boolean };
 };
 
-const WEB_APP = "https://writewell-grammar-checker.lovable.app/#checker";
+const WEB_APP = "/#checker";
 
 const PLATFORMS: Platform[] = [
   {
