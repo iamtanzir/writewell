@@ -18,6 +18,10 @@ if [ -d "$SB" ]; then
   sed -i "/previewAuthStorage/d; /storage: brokeredPreviewStorage(),/d" "$SB/client.ts"
   sed -i -E "s/Connect Supabase in [A-Za-z]+ Cloud\./Add them to your .env file (see .env.example)./" "$SB"/*.ts
 fi
+# Standalone build config (works with any host).
+cp "$ROOT/platforms/source/vite.config.ts" "$STAGE/vite.config.ts"
+rm -rf "$STAGE/platforms/source" "$STAGE/.lovable" "$STAGE/AGENTS.md"
+sed -i '/@lovable.dev\/vite-tanstack-config/d' "$STAGE/package.json"
 cat > "$STAGE/.env.example" <<'ENV'
 # Optional — only needed if you use the database client.
 SUPABASE_URL=
