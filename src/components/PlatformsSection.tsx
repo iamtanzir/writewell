@@ -9,8 +9,10 @@ type Platform = {
   title: string;
   body: string;
   steps: string;
-  action: { kind: "download"; file: string; label: string } | { kind: "link"; href: string; label: string } | { kind: "none" };
+  action: { kind: "download"; file: string; label: string } | { kind: "link"; href: string; label: string; web?: boolean };
 };
+
+const WEB_APP = "https://writewell-grammar-checker.lovable.app/#checker";
 
 const PLATFORMS: Platform[] = [
   {
@@ -25,7 +27,7 @@ const PLATFORMS: Platform[] = [
     title: "iPhone & iPad",
     body: "Install it from Safari — no App Store needed.",
     steps: "Open this website in Safari, tap Share, then “Add to Home Screen”.",
-    action: { kind: "none" },
+    action: { kind: "link", href: WEB_APP, label: "Open in Safari", web: true },
   },
   {
     icon: Chrome,
@@ -67,7 +69,7 @@ const PLATFORMS: Platform[] = [
     title: "Safari & any browser",
     body: "Use the website, or install it as an app.",
     steps: "Safari on Mac: File → “Add to Dock”. Chrome or Edge: the install icon in the address bar.",
-    action: { kind: "none" },
+    action: { kind: "link", href: WEB_APP, label: "Open web app", web: true },
   },
 ];
 
@@ -125,7 +127,7 @@ export function PlatformsSection() {
                   rel="noopener noreferrer"
                   className="mt-5 inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors hover:bg-accent"
                 >
-                  <Github className="h-4 w-4" /> {p.action.label}
+                  {p.action.web ? <Globe className="h-4 w-4" /> : <Github className="h-4 w-4" />} {p.action.label}
                 </a>
               )}
             </div>

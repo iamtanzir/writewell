@@ -170,7 +170,6 @@ function Index() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 text-sm text-muted-foreground md:flex-row">
           <Logo />
           <DeveloperCredit />
-          <SupportButton />
         </div>
         <p className="mt-6 text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Writewell · Free grammar checking for everyone.
