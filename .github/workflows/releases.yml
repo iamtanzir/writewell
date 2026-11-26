@@ -1,0 +1,65 @@
+name: Writewell - All Platform Builds
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/releases.yml
+permissions:
+  contents: write
+concurrency:
+  group: writewell-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Prepare public build
+        run: |
+          cp platforms/source/vite.config.ts vite.config.ts
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json")); for(const k of Object.keys(p.devDependencies)) if(k.includes("vite-tanstack-config")) delete p.devDependencies[k]; fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
+          npm install --legacy-peer-deps
+          python3 -m pip install Pillow
+          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - name: Test and build shared app
+        run: |
+          npm test
+          bash scripts/build-standalone.sh
+          bash scripts/build-extension.sh
+          bash scripts/build-desktop.sh
+      - name: Package Android and clean source
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: |
+          bash scripts/build-android.sh
+          bash scripts/package-source.sh
+      - name: Verify and assemble downloads
+        run: |
+          mkdir -p /tmp/complete/Writewell/downloads uploads
+          cp release/desktop/* release/extension/*.zip release/android/*.apk uploads/
+          cp release/Writewell-Source.zip uploads/
+          for f in uploads/*.zip; do unzip -tq "$f"; done
+          tar tzf uploads/Writewell-Linux-x64.tar.gz > /dev/null
+          unzip -q release/Writewell-Source.zip -d /tmp/complete/Writewell/source
+          forbidden=$(printf '%s' 'bG92YWJsZQ==' | base64 -d)
+          if grep -ril "$forbidden" /tmp/complete/Writewell/source; then exit 1; fi
+          cp uploads/* /tmp/complete/Writewell/downloads/
+          printf '%s\n' 'Writewell — 100% free. Developer: Tanzir Ahmed https://github.com/iamtanzir' 'Support for Buying Coffee: https://www.supportkori.com/tanzirahmed' 'iPhone/iPad: Safari > Share > Add to Home Screen. Safari on Mac: File > Add to Dock.' 'Desktop apps are unsigned. Android uses a new package signing key: uninstall an older APK before installing this build.' > /tmp/complete/Writewell/START-HERE.txt
+          (cd /tmp/complete && zip -qry "$GITHUB_WORKSPACE/uploads/Writewell-All-Platform-Builds.zip" Writewell)
+          unzip -tq uploads/Writewell-All-Platform-Builds.zip
+          (cd uploads && sha256sum * > SHA256SUMS.txt)
+      - name: Publish verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title 'Writewell - All Platform Builds' --latest --notes 'Latest clean source and Android, Windows, macOS Apple Silicon/Intel, Linux, Chromium and Firefox downloads. iOS and Safari use home-screen/dock installation, not a native App Store app. Desktop apps are unsigned. Android is freshly signed; uninstall the old APK before installing. Developer: Tanzir Ahmed. Support for Buying Coffee: https://www.supportkori.com/tanzirahmed'

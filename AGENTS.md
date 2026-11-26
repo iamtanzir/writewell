@@ -11,3 +11,4 @@ Support (buy coffee): https://www.supportkori.com/tanzirahmed
 - The editor draws underlines with a transparent textarea over a mirrored backdrop (`.editor-layer` in styles.css); both layers must share identical font, padding and wrapping.
 - Website checks run through the `checkText` server function; desktop, Android and extension builds share the client-only shell in `src/standalone/` that calls `runLanguageToolCheck` directly, so all platforms reuse one checker component (`GrammarChecker` takes a `check` prop).
 - Platform packaging lives in `platforms/` with build scripts in `scripts/`; the standalone shell builds as a classic script with relative paths so it loads from file://, Android assets and extension pages.
+- GitHub release automation builds and validates all packages before publishing a new release; this prevents stale source and mismatched platform downloads.
