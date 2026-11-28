@@ -22,13 +22,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
       - name: Prepare public build
         run: |
           cp platforms/source/vite.config.ts vite.config.ts
           node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json")); for(const k of Object.keys(p.devDependencies)) if(k.includes("vite-tanstack-config")) delete p.devDependencies[k]; fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
           npm install --legacy-peer-deps
-          python3 -m pip install Pillow
+          python3 -m pip install --break-system-packages Pillow
+          yes | sdkmanager --licenses || true
           sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
       - name: Test and build shared app
         run: |
@@ -53,7 +56,8 @@ jobs:
           forbidden=$(printf '%s' 'bG92YWJsZQ==' | base64 -d)
           if grep -ril "$forbidden" /tmp/complete/Writewell/source; then exit 1; fi
           cp uploads/* /tmp/complete/Writewell/downloads/
-          printf '%s\n' 'Writewell — 100% free. Developer: Tanzir Ahmed https://github.com/iamtanzir' 'Support for Buying Coffee: https://www.supportkori.com/tanzirahmed' 'iPhone/iPad: Safari > Share > Add to Home Screen. Safari on Mac: File > Add to Dock.' 'Desktop apps are unsigned. Android uses a new package signing key: uninstall an older APK before installing this build.' > /tmp/complete/Writewell/START-HERE.txt
+          printf '%s
+' 'Writewell — 100% free. Developer: Tanzir Ahmed https://github.com/iamtanzir' 'Support for Buying Coffee: https://www.supportkori.com/tanzirahmed' 'iPhone/iPad: Safari > Share > Add to Home Screen. Safari on Mac: File > Add to Dock.' 'Desktop apps are unsigned. Android uses a new package signing key: uninstall an older APK before installing this build.' > /tmp/complete/Writewell/START-HERE.txt
           (cd /tmp/complete && zip -qry "$GITHUB_WORKSPACE/uploads/Writewell-All-Platform-Builds.zip" Writewell)
           unzip -tq uploads/Writewell-All-Platform-Builds.zip
           (cd uploads && sha256sum * > SHA256SUMS.txt)
