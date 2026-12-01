@@ -2,6 +2,7 @@ import { Apple, Chrome, Download, Github, Globe, Monitor, Smartphone, Terminal }
 import type { ComponentType } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { DEVELOPER } from "@/lib/credits";
 
 type Platform = {
@@ -13,6 +14,7 @@ type Platform = {
 };
 
 const WEB_APP = "/#checker";
+const releaseDownload = (file: string) => `${DEVELOPER.releases}/latest/download/${file}`;
 
 const PLATFORMS: Platform[] = [
   {
@@ -48,21 +50,28 @@ const PLATFORMS: Platform[] = [
     title: "Windows",
     body: "Desktop app for Windows 10 and 11 (64-bit).",
     steps: "Unzip and run Writewell.exe. If SmartScreen appears, choose “More info” → “Run anyway”.",
-    action: { kind: "link", href: DEVELOPER.releases, label: "Get it on GitHub" },
+    action: { kind: "link", href: releaseDownload("Writewell-Windows-x64.zip"), label: "Download Windows" },
   },
   {
     icon: Apple,
-    title: "macOS",
-    body: "Desktop app for Apple Silicon and Intel Macs.",
+    title: "macOS · Apple Silicon",
+    body: "Desktop app for Macs with Apple Silicon.",
     steps: "Unzip, move Writewell to Applications, then right-click → Open the first time.",
-    action: { kind: "link", href: DEVELOPER.releases, label: "Get it on GitHub" },
+    action: { kind: "link", href: releaseDownload("Writewell-macOS-AppleSilicon.zip"), label: "Download for Mac" },
+  },
+  {
+    icon: Apple,
+    title: "macOS · Intel",
+    body: "Desktop app for Intel-based Macs.",
+    steps: "Unzip, move Writewell to Applications, then right-click → Open the first time.",
+    action: { kind: "link", href: releaseDownload("Writewell-macOS-Intel.zip"), label: "Download for Mac" },
   },
   {
     icon: Terminal,
     title: "Linux",
     body: "Desktop app for 64-bit Linux.",
     steps: "Extract the archive and run ./Writewell inside the folder.",
-    action: { kind: "link", href: DEVELOPER.releases, label: "Get it on GitHub" },
+    action: { kind: "link", href: releaseDownload("Writewell-Linux-x64.tar.gz"), label: "Download Linux" },
   },
   {
     icon: Globe,
@@ -102,6 +111,23 @@ export function PlatformsSection() {
           Apps for Android, Windows, macOS and Linux, extensions for every major browser, and a home-screen app for
           iPhone and iPad. No sign-up, no paywall.
         </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Button asChild className="h-auto min-h-10 whitespace-normal py-3 text-center">
+            <a href={releaseDownload("Writewell-All-Platform-Builds.zip")} target="_blank" rel="noopener noreferrer">
+              <Download /> All Platform Builds · Complete ZIP
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href={releaseDownload("Writewell-Source.zip")} target="_blank" rel="noopener noreferrer">
+              <Download /> Clean source ZIP
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href={`${DEVELOPER.releases}/latest`} target="_blank" rel="noopener noreferrer">
+              <Github /> Latest GitHub release
+            </a>
+          </Button>
+        </div>
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PLATFORMS.map((p) => (
             <div key={p.title} className="flex flex-col rounded-2xl border bg-background p-6">
@@ -112,23 +138,23 @@ export function PlatformsSection() {
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
               <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{p.steps}</p>
               {p.action.kind === "download" && (
-                <button
-                  type="button"
+                <Button
                   onClick={() => p.action.kind === "download" && downloadFile(p.action.file)}
-                  className="mt-5 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="mt-5"
                 >
                   <Download className="h-4 w-4" /> {p.action.label}
-                </button>
+                </Button>
               )}
               {p.action.kind === "link" && (
+                <Button asChild variant="outline" className="mt-5">
                 <a
                   href={p.action.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors hover:bg-accent"
                 >
                   {p.action.web ? <Globe className="h-4 w-4" /> : <Github className="h-4 w-4" />} {p.action.label}
                 </a>
+                </Button>
               )}
             </div>
           ))}
