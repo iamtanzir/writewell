@@ -7,4 +7,5 @@
 - [x] Clean ZIP with no platform-builder traces + all downloadable files, cross-checked
 - [x] Remove repeated website support button and add iPhone/Safari actions
 - [x] Publish current all-platform GitHub release and verify asset links
-- [ ] Verify direct website downloads and deliver the latest clean archive collection
+- [x] Verify direct website downloads and deliver the latest clean archive collection
+- [ ] Enable anonymous GitHub downloads — blocked on the owner's decision about repository privacy
