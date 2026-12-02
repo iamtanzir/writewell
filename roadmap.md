@@ -8,4 +8,4 @@
 - [x] Remove repeated website support button and add iPhone/Safari actions
 - [x] Publish current all-platform GitHub release and verify asset links
 - [x] Verify direct website downloads and deliver the latest clean archive collection
-- [ ] Enable anonymous GitHub downloads — blocked on the owner's decision about repository privacy
+- [x] Repository public; anonymous GitHub downloads verified
