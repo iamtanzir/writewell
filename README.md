@@ -104,3 +104,9 @@ See [`platforms/README.md`](platforms/README.md) for details, including iOS.
 ## 📄 License
 
 MIT — free for everyone, forever.
+
+## License
+
+Writewell is free software licensed under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](LICENSE).
+Copyright (C) 2026 Tanzir Ahmed (https://github.com/iamtanzir). Anyone who runs a modified version as a service must publish their source under the same license.
+"Writewell" is an independent project and is not affiliated with Grammarly, Inc.

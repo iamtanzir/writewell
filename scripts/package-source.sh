@@ -21,6 +21,9 @@ fi
 BUILDER="$(printf '%s' 'bG92YWJsZQ==' | base64 -d)"
 # Standalone build config (works with any host).
 cp "$ROOT/platforms/source/vite.config.ts" "$STAGE/vite.config.ts"
+cp "$ROOT/platforms/source/rewrite.server.ts" "$STAGE/src/lib/rewrite.server.ts"
+rm -rf "$STAGE/src/generated/ai-gateway" "$STAGE/src/ai-gateway.types.ts"
+sed -i "/@${BUILDER}.dev\\/ai-gateway/d" "$STAGE/package.json"
 rm -rf "$STAGE/platforms/source" "$STAGE/.${BUILDER}" "$STAGE/AGENTS.md"
 sed -i "/@${BUILDER}.dev\\/vite-tanstack-config/d" "$STAGE/package.json"
 rm -f "$STAGE/bun.lock" "$STAGE/bun.lockb" "$STAGE/package-lock.json"

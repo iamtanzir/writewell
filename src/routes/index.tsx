@@ -7,6 +7,8 @@ import { DeveloperCredit, Logo, SupportButton } from "@/components/brand";
 import { GrammarChecker } from "@/components/checker/GrammarChecker";
 import { PlatformsSection } from "@/components/PlatformsSection";
 import { checkText } from "@/lib/grammar.functions";
+import { rewriteText } from "@/lib/rewrite.functions";
+import { RewriteTool } from "@/components/checker/RewriteTool";
 import type { CheckInput } from "@/lib/languagetool";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -66,6 +68,7 @@ const FAQ = [
 
 function Index() {
   const checkOnServer = useServerFn(checkText);
+  const rewriteFn = useServerFn(rewriteText);
   const check = useCallback((input: CheckInput) => checkOnServer({ data: input }), [checkOnServer]);
   return (
     <div id="top" className="min-h-screen bg-background">
@@ -108,6 +111,13 @@ function Index() {
           </div>
           <div id="checker" className="mt-12 scroll-mt-24">
             <GrammarChecker check={check} />
+          </div>
+          <div id="rewrite" className="mt-16 scroll-mt-24">
+            <div className="mx-auto mb-6 max-w-3xl text-center">
+              <h2 className="text-3xl font-extrabold sm:text-4xl">AI clearer rewrite</h2>
+              <p className="mt-3 text-muted-foreground">Paste a passage and get a clearer version that keeps your meaning. Free.</p>
+            </div>
+            <RewriteTool rewrite={(text) => rewriteFn({ data: { text } })} />
           </div>
         </section>
 

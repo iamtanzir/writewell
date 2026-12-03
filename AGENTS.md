@@ -12,3 +12,4 @@ Support (buy coffee): https://www.supportkori.com/tanzirahmed
 - Website checks run through the `checkText` server function; desktop, Android and extension builds share the client-only shell in `src/standalone/` that calls `runLanguageToolCheck` directly, so all platforms reuse one checker component (`GrammarChecker` takes a `check` prop).
 - Platform packaging lives in `platforms/` with build scripts in `scripts/`; the standalone shell builds as a classic script with relative paths so it loads from file://, Android assets and extension pages.
 - GitHub release automation builds and validates all packages before publishing a new release; this prevents stale source and mismatched platform downloads.
+- Clearer rewrite runs through the `rewriteText` server function; all AI SDK code stays in `src/lib/rewrite.server.ts` so the clean source ZIP can swap in a provider-neutral stub from `platforms/source/`.
