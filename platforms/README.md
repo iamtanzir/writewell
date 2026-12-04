@@ -7,10 +7,10 @@ directly with the free LanguageTool service, so every package is 100% free.
 | Folder | What it is | Build |
 |---|---|---|
 | `standalone/` | Build config for the shared app shell | `scripts/build-standalone.sh` |
-| `desktop/` | Electron app for Windows, macOS, Linux | `scripts/build-desktop.sh` |
+| `desktop/` | Electron app for Windows, macOS, Linux | `scripts/build-desktop.sh` (zips), `scripts/build-installers.sh win/mac/linux` (.exe/.dmg/AppImage/.deb) |
 | `extension/` | Manifest V3 extension (Chromium + Firefox) | `scripts/build-extension.sh` |
 | `android/` | Native Android WebView app (no Gradle needed) | `scripts/build-android.sh` |
-| `ios/` | iPhone / iPad instructions | see `ios/README.md` |
+| `ios/` | iPhone / iPad instructions | `scripts/build-ios.sh` on macOS (unsigned .ipa) |
 | `icons/` | App icons in every size | — |
 
 ## Android requirements
