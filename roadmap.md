@@ -9,5 +9,5 @@
 - [x] Publish current all-platform GitHub release and verify asset links
 - [x] Verify direct website downloads and deliver the latest clean archive collection
 - [x] Repository public; anonymous GitHub downloads verified
-- [ ] Build and verify real installer files: .exe, .dmg, .ipa, AppImage, .deb; publish GitHub release
-- [ ] Deliver cross-checked clean source and platform packages together
+- [x] Build and verify real installer files: .exe, .dmg, .ipa, AppImage, .deb; publish GitHub release
+- [x] Deliver cross-checked clean source and platform packages together
