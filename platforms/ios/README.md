@@ -8,12 +8,17 @@
 
 Writewell now opens full-screen from your home screen like a normal app.
 
-## Building a native App Store app
+## Downloadable IPA
 
-Apple only allows iOS apps to be built on a Mac with Xcode and an Apple
-Developer account. On a Mac:
+The release includes `Writewell-iOS.ipa`, an unsigned native WebView app for
+iPhone and iPad (iOS 15+). It cannot be installed by simply tapping the file.
+Use AltStore or Sideloadly to sign and install it with your own Apple ID;
+free personal signing typically requires renewal after seven days.
+Safari home-screen installation above needs no signing or renewal.
 
-1. `bash scripts/build-standalone.sh`
-2. Create a new Xcode "App" project, add a `WKWebView` that loads
-   `dist-standalone/index.html` (add the folder to the project as a folder reference).
-3. Enable outgoing network access and build/sign with your Apple account.
+## Build on a Mac
+
+With Xcode installed, run `bash scripts/build-standalone.sh`, then
+`bash scripts/build-ios.sh`. The output is `release/ios/Writewell-iOS.ipa`.
+App Store distribution requires Apple Developer membership, signing,
+and Apple's review; an unsigned IPA is not an App Store release.
