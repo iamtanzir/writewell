@@ -29,9 +29,10 @@ type GrammarCheckerProps = {
   /** Runs the check: on the website through the server, in the apps directly. */
   check: (input: CheckInput) => Promise<CheckResult>;
   initialText?: string;
+  copy?: (text: string) => Promise<void>;
 };
 
-export function GrammarChecker({ check: checkProp, initialText = "" }: GrammarCheckerProps) {
+export function GrammarChecker({ check: checkProp, initialText = "", copy }: GrammarCheckerProps) {
   const checkRef = useRef(checkProp);
   checkRef.current = checkProp;
   const [text, setText] = useState(initialText);
@@ -140,7 +141,8 @@ export function GrammarChecker({ check: checkProp, initialText = "" }: GrammarCh
 
   const copyText = async () => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (copy) await copy(text);
+      else await navigator.clipboard.writeText(text);
       toast.success("Text copied to clipboard");
     } catch {
       toast.error("Couldn't copy. Select the text and copy it manually.");

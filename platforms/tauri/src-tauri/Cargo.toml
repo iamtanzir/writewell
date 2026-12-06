@@ -1,0 +1,18 @@
+[package]
+name = "writewell"
+version = "2.0.0"
+description = "100% free grammar checker by Tanzir Ahmed"
+authors = ["Tanzir Ahmed"]
+license = "AGPL-3.0-or-later"
+edition = "2021"
+rust-version = "1.77.2"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde = { version = "1", features = ["derive"] }

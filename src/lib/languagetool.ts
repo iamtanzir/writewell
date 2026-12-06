@@ -22,14 +22,18 @@ type LtMatch = {
 
 const ENDPOINT = "https://api.languagetool.org/v2/check";
 
-export async function runLanguageToolCheck({ text, language }: CheckInput): Promise<CheckResult> {
+export async function runLanguageToolCheck(
+  { text, language }: CheckInput,
+  request: typeof fetch = fetch,
+): Promise<CheckResult> {
   try {
     const body = new URLSearchParams({ text, language });
     if (language === "auto") body.set("preferredVariants", "en-US,de-DE,pt-PT,ca-ES");
-    const res = await fetch(ENDPOINT, {
+    const res = await request(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
       body,
+      signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       console.error("Grammar service error", res.status);

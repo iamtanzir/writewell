@@ -1,4 +1,8 @@
 # Roadmap
+- [ ] Replace mobile packaging with Capacitor (Android APK and iOS IPA)
+- [ ] Replace desktop packaging with Tauri 2 (Windows, macOS, Linux)
+- [ ] Test native transports, clipboard and shared checker; build native packages on supported runners
+- [ ] Publish and cross-check matching native packages with clean source ZIP
 - [x] Writewell free grammar checker page (editor, underlines, suggestions, score, languages)
 - [x] Info sections (features, how it works, FAQ) + page titles
 - [x] Deliver full source ZIP

@@ -1,8 +1,33 @@
 # Writewell platform packages
 
+Native releases use **Capacitor 7** for Android/iOS and **Tauri 2** for Windows/macOS/Linux. Supported targets are Android 7+, iOS 14+, Windows 10/11, macOS 10.15+ and compatible x64 Linux distributions, not every operating system. Checking needs internet; no API key or paid service is bundled.
+
 All packages share one app shell (`src/standalone/`), built with
 `bash scripts/build-standalone.sh` into `dist-standalone/`. It checks text
 directly with the free LanguageTool service, so every package is 100% free.
+
+## Current native release builds
+
+```sh
+npm install
+bash scripts/build-standalone.sh
+bash scripts/build-capacitor.sh android # JDK 21, Android SDK 35
+bash scripts/build-capacitor.sh ios     # macOS, Xcode, CocoaPods
+bash scripts/build-tauri.sh x86_64-pc-windows-msvc
+bash scripts/build-tauri.sh aarch64-apple-darwin
+bash scripts/build-tauri.sh x86_64-apple-darwin
+bash scripts/build-tauri.sh x86_64-unknown-linux-gnu
+```
+
+Build Tauri on the matching OS with Rust and the [OS prerequisites](https://v2.tauri.app/start/prerequisites/). Windows installers provision WebView2; the portable EXE needs it installed. Linux packages are built on Ubuntu 22.04 and need a compatible distribution; the raw tarball also needs GTK/WebKit system libraries. The .deb installs these dependencies.
+
+Capacitor generates native projects in temporary staging, bundles the shared checker, and uses native HTTP, browser links and clipboard. Android APKs currently use debug signing for sideloading (not Play Store release signing). A persistent owner-controlled keystore is needed for reliable app updates. iOS IPA is compiled for physical devices but unsigned: it needs Apple signing through a sideloading tool or the owner's Apple Developer account. Store publication and signing are not automatic.
+
+Tauri apps are unsigned and can trigger OS warnings. Replacing Electron changes the storage origin; no old local app data is migrated. AI rewrite remains website-only because provider credentials must never ship in a native app. Browser extensions keep their existing build and capabilities.
+
+## Legacy packaging
+
+The following scripts and folders remain for previous releases; the release workflow no longer builds them.
 
 | Folder | What it is | Build |
 |---|---|---|

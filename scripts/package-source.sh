@@ -7,7 +7,7 @@ ROOT="$PWD"
 STAGE="${STAGE_DIR:-/tmp/writewell-source}/writewell"
 rm -rf "$(dirname "$STAGE")" && mkdir -p "$STAGE" "$ROOT/release"
 git ls-files --cached --others --exclude-standard \
-  | grep -vE '^(\.env$|release/|dist|\.output/|tsconfig\.tsbuildinfo$|platforms/android/.*\.keystore$)' \
+  | grep -vE '(^|/)(\.git|\.jj|node_modules|target|gen|\.gradle)(/|$)|^(\.env($|\.)|release/|dist|\.output/|tsconfig\.tsbuildinfo$)|\.(keystore|jks|p12|mobileprovision)$' \
   > /tmp/writewell-files.txt
 rsync -a --files-from=/tmp/writewell-files.txt "$ROOT/" "$STAGE/"
 
@@ -24,7 +24,7 @@ cp "$ROOT/platforms/source/vite.config.ts" "$STAGE/vite.config.ts"
 cp "$ROOT/platforms/source/rewrite.server.ts" "$STAGE/src/lib/rewrite.server.ts"
 rm -rf "$STAGE/src/generated/ai-gateway" "$STAGE/src/ai-gateway.types.ts"
 sed -i "/@${BUILDER}.dev\\/ai-gateway/d" "$STAGE/package.json"
-rm -rf "$STAGE/platforms/source" "$STAGE/.${BUILDER}" "$STAGE/AGENTS.md"
+rm -rf "$STAGE/.${BUILDER}" "$STAGE/AGENTS.md"
 sed -i "/@${BUILDER}.dev\\/vite-tanstack-config/d" "$STAGE/package.json"
 rm -f "$STAGE/bun.lock" "$STAGE/bun.lockb" "$STAGE/package-lock.json"
 echo "legacy-peer-deps=true" > "$STAGE/.npmrc"

@@ -24,7 +24,7 @@
 | ✅ | **Clarity & Style** | Trim repeated words and wordy phrases. |
 | 🌍 | **20+ Languages** | English, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Russian… |
 | 🔒 | **Private** | Text is checked, never saved. No tracking of what you write. |
-| 📱 | **Everywhere** | Windows, macOS, Linux, Android, iOS (PWA), Chrome, Edge, Firefox extensions. |
+| 📱 | **Everywhere** | Tauri 2 on Windows/macOS/Linux; Capacitor on Android/iOS; Chromium and Firefox extensions. |
 
 ---
 
@@ -64,10 +64,10 @@ All files: **[GitHub Releases](https://github.com/iamtanzir/writewell/releases)*
 | 🪟 Windows 10/11 | `Writewell-Windows-x64.zip` | Unzip → run `Writewell.exe` |
 | 🍎 macOS (M1–M4) | `Writewell-macOS-AppleSilicon.zip` | Unzip → move to Applications → right-click → Open |
 | 🍎 macOS (Intel) | `Writewell-macOS-Intel.zip` | Same as above |
-| 🐧 Linux x64 | `Writewell-Linux-x64.tar.gz` | Extract → run `./Writewell` |
+| 🐧 Linux x64 | `Writewell-Linux-x86_64.AppImage` or `.deb` | Make AppImage executable, or install the .deb |
 | 🌐 Chrome · Edge · Brave · Opera · Vivaldi | `Writewell-Extension-chromium.zip` | Unzip → extensions page → Developer mode → Load unpacked |
 | 🦊 Firefox 115+ | `Writewell-Extension-firefox.zip` | `about:debugging` → Load Temporary Add-on |
-| 📱 iPhone / iPad | — | Open the website in Safari → Share → Add to Home Screen |
+| 📱 iPhone / iPad | `Writewell-iOS.ipa` | Unsigned: sign with AltStore/Sideloadly or your Apple Developer account |
 | 🧭 Safari (Mac) | — | Open the website → File → Add to Dock |
 
 ---
@@ -78,8 +78,9 @@ All files: **[GitHub Releases](https://github.com/iamtanzir/writewell/releases)*
 npm i
 bash scripts/build-standalone.sh   # app shell used by all packages
 bash scripts/build-extension.sh    # → release/extension/
-bash scripts/build-desktop.sh      # → release/desktop/ (Windows, macOS, Linux)
-ANDROID_SDK_ROOT=~/Android/Sdk bash scripts/build-android.sh   # → release/android/
+bash scripts/build-capacitor.sh android # JDK 21 and Android SDK 35
+bash scripts/build-capacitor.sh ios     # macOS, Xcode and CocoaPods
+bash scripts/build-tauri.sh x86_64-unknown-linux-gnu # matching OS + Rust prerequisites
 ```
 
 See [`platforms/README.md`](platforms/README.md) for details, including iOS.
@@ -102,10 +103,6 @@ See [`platforms/README.md`](platforms/README.md) for details, including iOS.
 ---
 
 ## 📄 License
-
-MIT — free for everyone, forever.
-
-## License
 
 Writewell is free software licensed under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later). See [LICENSE](LICENSE).
 Copyright (C) 2026 Tanzir Ahmed (https://github.com/iamtanzir). Anyone who runs a modified version as a service must publish their source under the same license.

@@ -1,9 +1,6 @@
 name: Writewell - All Platform Builds
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/releases.yml
 permissions:
   contents: write
 concurrency:
@@ -12,7 +9,34 @@ concurrency:
 jobs:
   core:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare and test shared app
+        run: |
+          bash scripts/prepare-public-build.sh
+          npm install --legacy-peer-deps
+          npm test -- --maxWorkers=2
+          bash scripts/build-standalone.sh
+          bash scripts/build-extension.sh
+          bash scripts/package-source.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone
+          path: dist-standalone
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-uploads
+          path: |
+            release/extension/*.zip
+            release/Writewell-Source.zip
+  android:
+    needs: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,65 +45,23 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
-      - name: Prepare public build
-        run: |
-          cp platforms/source/vite.config.ts vite.config.ts
-          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json")); for(const k of Object.keys(p.devDependencies)) if(k.includes("vite-tanstack-config")) delete p.devDependencies[k]; fs.writeFileSync("package.json",JSON.stringify(p,null,2));'
-          npm install --legacy-peer-deps
-          python3 -m pip install --break-system-packages Pillow
-          yes | sdkmanager --licenses || true
-          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
-      - name: Test and build shared app
-        run: |
-          npm test
-          bash scripts/build-standalone.sh
-          bash scripts/build-extension.sh
-          bash scripts/build-desktop.sh
-          bash scripts/build-installers.sh linux
-      - name: Package Android and clean source
-        env:
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
-        run: |
-          bash scripts/build-android.sh
-          git checkout -- vite.config.ts package.json
-          bash scripts/package-source.sh
-      - name: Collect
-        run: |
-          mkdir -p uploads
-          cp release/desktop/* release/extension/*.zip release/android/*.apk release/installers/* release/Writewell-Source.zip uploads/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: standalone
-          path: dist-standalone
-      - uses: actions/upload-artifact@v4
-        with:
-          name: core-uploads
-          path: uploads
-  windows:
-    needs: core
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
       - uses: actions/download-artifact@v4
         with:
           name: standalone
           path: dist-standalone
-      - name: Build Windows installer and portable exe
-        shell: bash
-        run: bash scripts/build-installers.sh win
+      - name: Build Capacitor APK
+        run: |
+          python3 -m pip install --break-system-packages Pillow
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          bash scripts/build-capacitor.sh android
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify release/android/Writewell-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-uploads
-          path: release/installers
-  apple:
+          name: android-uploads
+          path: release/android/*.apk
+  ios:
     needs: core
     runs-on: macos-latest
     timeout-minutes: 30
@@ -92,19 +74,69 @@ jobs:
         with:
           name: standalone
           path: dist-standalone
-      - name: Build macOS dmg and iOS ipa
+      - name: Build Capacitor device IPA (unsigned)
         run: |
-          bash scripts/build-installers.sh mac
-          bash scripts/build-ios.sh
-          cp release/ios/*.ipa release/installers/
+          python3 -m venv /tmp/writewell-python
+          /tmp/writewell-python/bin/pip install Pillow
+          export PATH="/tmp/writewell-python/bin:$PATH"
+          bash scripts/build-capacitor.sh ios
       - uses: actions/upload-artifact@v4
         with:
-          name: apple-uploads
-          path: release/installers
+          name: ios-uploads
+          path: release/ios/*.ipa
+  desktop:
+    needs: core
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: '2'
+      NO_STRIP: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: platforms/tauri/src-tauri
+          key: ${{ matrix.target }}
+      - name: Install Linux prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          path: dist-standalone
+      - name: Test and build Tauri 2 desktop
+        shell: bash
+        run: |
+          cargo test --manifest-path platforms/tauri/src-tauri/Cargo.toml --target '${{ matrix.target }}' --bin writewell
+          bash scripts/build-tauri.sh '${{ matrix.target }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}-uploads
+          path: release/native-desktop/*
   publish:
-    needs: [core, windows, apple]
+    needs: [core, android, ios, desktop]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -112,30 +144,19 @@ jobs:
           pattern: '*-uploads'
           path: uploads
           merge-multiple: true
-      - name: Verify and assemble downloads
+      - name: Verify and assemble all packages
         run: |
-          cd uploads
-          for f in Writewell-Android.apk Writewell-Setup.exe Writewell-Portable.exe Writewell-macOS-arm64.dmg Writewell-macOS-x64.dmg Writewell-iOS.ipa Writewell-Linux-x86_64.AppImage Writewell-Linux-amd64.deb Writewell-Windows-x64.zip Writewell-macOS-AppleSilicon.zip Writewell-macOS-Intel.zip Writewell-Linux-x64.tar.gz Writewell-Extension-chromium.zip Writewell-Extension-firefox.zip Writewell-Source.zip; do
-            test -s "$f" || { echo "missing $f"; exit 1; }
-          done
-          for f in *.zip *.apk *.ipa; do unzip -tq "$f"; done
-          unzip -l Writewell-iOS.ipa | grep -q 'Payload/Writewell.app/Writewell$'
-          head -c 2 Writewell-Setup.exe | grep -q MZ
-          head -c 2 Writewell-Portable.exe | grep -q MZ
-          dpkg-deb --info Writewell-Linux-amd64.deb > /dev/null
-          tar tzf Writewell-Linux-x64.tar.gz > /dev/null
-          mkdir -p /tmp/complete/Writewell/downloads
-          unzip -q Writewell-Source.zip -d /tmp/complete/Writewell/source
-          forbidden=$(printf '%s' 'bG92YWJsZQ==' | base64 -d)
-          if grep -ril "$forbidden" /tmp/complete/Writewell/source; then exit 1; fi
-          cp * /tmp/complete/Writewell/downloads/
-          printf '%s\n' 'Writewell — 100% free. Developer: Tanzir Ahmed https://github.com/iamtanzir' 'Support for Buying Coffee: https://www.supportkori.com/tanzirahmed' '' 'Windows: Writewell-Setup.exe (installer) or Writewell-Portable.exe (no install).' 'Mac: Writewell-macOS-arm64.dmg (Apple Silicon) or Writewell-macOS-x64.dmg (Intel); right-click > Open the first time.' 'Linux: Writewell-Linux-x86_64.AppImage (chmod +x) or Writewell-Linux-amd64.deb.' 'Android: Writewell-Android.apk.' 'iPhone/iPad: Writewell-iOS.ipa is unsigned; install it with AltStore or Sideloadly, or use Safari > Share > Add to Home Screen.' 'Browsers: Writewell-Extension-chromium.zip / Writewell-Extension-firefox.zip.' > /tmp/complete/Writewell/START-HERE.txt
+          python3 scripts/verify-release.py uploads
+          mkdir -p /tmp/complete/Writewell/downloads /tmp/complete/Writewell/source
+          unzip -q uploads/Writewell-Source.zip -d /tmp/complete/Writewell/source
+          cp uploads/* /tmp/complete/Writewell/downloads/
+          cp platforms/NATIVE-INSTALL.md /tmp/complete/Writewell/START-HERE.md
           (cd /tmp/complete && zip -qry "$GITHUB_WORKSPACE/uploads/Writewell-All-Platform-Builds.zip" Writewell)
-          unzip -tq Writewell-All-Platform-Builds.zip
-          sha256sum * > SHA256SUMS.txt
-      - name: Publish verified release assets
+          unzip -tq uploads/Writewell-All-Platform-Builds.zip
+          (cd uploads && sha256sum * > SHA256SUMS.txt)
+      - name: Publish matched native release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title 'Writewell - All Platform Builds' --latest --notes 'Windows: Writewell-Setup.exe / Writewell-Portable.exe. Mac: .dmg (Apple Silicon + Intel). Linux: AppImage / .deb. Android: .apk. iPhone/iPad: unsigned .ipa (install with AltStore or Sideloadly) or Safari Add to Home Screen. Chromium + Firefox extensions, clean source and complete ZIP included. Desktop apps are unsigned. Developer: Tanzir Ahmed. Support for Buying Coffee: https://www.supportkori.com/tanzirahmed'
+          tag="native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title 'Writewell - All Platform Builds' --latest --notes-file platforms/NATIVE-INSTALL.md

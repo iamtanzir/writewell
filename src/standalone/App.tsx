@@ -1,7 +1,9 @@
 import { DeveloperCredit, Logo, SupportButton } from "@/components/brand";
 import { GrammarChecker } from "@/components/checker/GrammarChecker";
 import { Toaster } from "@/components/ui/sonner";
-import { runLanguageToolCheck } from "@/lib/languagetool";
+import { useEffect } from "react";
+
+import { attachNativeLinks, checkNativeText, copyNativeText } from "./native";
 
 // The app shell used by the desktop, Android and browser-extension builds.
 // It checks text directly with the free LanguageTool service.
@@ -14,6 +16,7 @@ function readInitialText(): string {
 }
 
 export function StandaloneApp() {
+  useEffect(attachNativeLinks, []);
   const initialText = readInitialText();
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -29,7 +32,7 @@ export function StandaloneApp() {
         </div>
       </header>
       <main className="flex-1 px-3 py-5 sm:px-5 sm:py-8">
-        <GrammarChecker check={runLanguageToolCheck} initialText={initialText} />
+        <GrammarChecker check={checkNativeText} copy={copyNativeText} initialText={initialText} />
       </main>
       <footer className="border-t px-4 py-4 text-sm text-muted-foreground">
         <DeveloperCredit />

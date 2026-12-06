@@ -21,7 +21,7 @@ const PLATFORMS: Platform[] = [
     icon: Smartphone,
     title: "Android",
     body: "Free app for phones and tablets (Android 7+).",
-    steps: "Open the file and allow installing from your browser. Share any text to Writewell to check it.",
+    steps: "Open the file and allow installing from your browser. Paste text into Writewell to check it. Older versions may need uninstalling first.",
     action: { kind: "download", file: "Writewell-Android.apk", label: "Download APK" },
   },
   {
