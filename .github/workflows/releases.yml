@@ -236,6 +236,10 @@ jobs:
           SAFARI_SIGNED: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
           IOS_SIGNED: ${{ secrets.IOS_CERTIFICATE != '' && secrets.IOS_PROVISIONING_PROFILE != '' }}
         run: |
+          # Artifacts with several paths keep subfolders; release assets must be flat.
+          find uploads -mindepth 2 -type f -exec mv -t uploads {} +
+          find uploads -mindepth 1 -type d -empty -delete
+          ls -la uploads
           python3 scripts/verify-release.py uploads
           python3 scripts/release-notes.py /tmp/RELEASE-NOTES.md
           mkdir -p /tmp/complete/Writewell/downloads /tmp/complete/Writewell/source
