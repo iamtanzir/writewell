@@ -74,7 +74,11 @@ jobs:
         with:
           name: standalone
           path: dist-standalone
-      - name: Build Capacitor device IPA (unsigned)
+      - name: Build Capacitor iOS archive and IPA
+        env:
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
         run: |
           python3 -m venv /tmp/writewell-python
           /tmp/writewell-python/bin/pip install Pillow
@@ -83,7 +87,34 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ios-uploads
-          path: release/ios/*.ipa
+          path: |
+            release/ios/*.ipa
+            release/ios/*.xcarchive.zip
+  safari:
+    needs: core
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          path: dist-standalone
+      - name: Build Safari Web Extension
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/build-safari.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safari-uploads
+          path: release/safari/*.zip
   desktop:
     needs: core
     strategy:
@@ -103,6 +134,8 @@ jobs:
     env:
       CARGO_BUILD_JOBS: '2'
       NO_STRIP: 'true'
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -124,17 +157,65 @@ jobs:
         with:
           name: standalone
           path: dist-standalone
+      - name: Import Windows code signing certificate
+        if: runner.os == 'Windows' && env.WINDOWS_CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'writewell-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          Remove-Item $pfx
+          $conf = 'platforms/tauri/src-tauri/tauri.conf.json'
+          $json = Get-Content $conf -Raw | ConvertFrom-Json
+          $json.bundle.windows | Add-Member -NotePropertyName certificateThumbprint -NotePropertyValue $cert.Thumbprint -Force
+          $json.bundle.windows | Add-Member -NotePropertyName digestAlgorithm -NotePropertyValue 'sha256' -Force
+          $json.bundle.windows | Add-Member -NotePropertyName timestampUrl -NotePropertyValue 'http://timestamp.digicert.com' -Force
+          $json | ConvertTo-Json -Depth 20 | Set-Content $conf -Encoding utf8
+          "WINDOWS_CERT_THUMBPRINT=$($cert.Thumbprint)" >> $env:GITHUB_ENV
       - name: Test and build Tauri 2 desktop
         shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
         run: |
+          if [ -n "${APPLE_CERTIFICATE:-}" ] && [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "::error::APPLE_SIGNING_IDENTITY secret is required with APPLE_CERTIFICATE"; exit 1
+          fi
           cargo test --manifest-path platforms/tauri/src-tauri/Cargo.toml --target '${{ matrix.target }}' --bin writewell
           bash scripts/build-tauri.sh '${{ matrix.target }}'
+      - name: Verify Windows signatures
+        if: runner.os == 'Windows' && env.WINDOWS_CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          foreach ($f in 'release/native-desktop/Writewell-Setup.exe', 'release/native-desktop/Writewell-Portable.exe') {
+            $sig = Get-AuthenticodeSignature $f
+            Write-Host "$f : $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "Signature not valid: $f" }
+          }
+      - name: Verify macOS signature
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          HAS_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+          HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+        run: |
+          APP="platforms/tauri/src-tauri/target/${{ matrix.target }}/release/bundle/macos/Writewell.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          if [ "$HAS_CERT" = true ]; then
+            codesign -dv --verbose=4 "$APP" 2>&1 | grep -q 'Authority=Developer ID Application'
+            if [ "$HAS_NOTARY" = true ]; then xcrun stapler validate "$APP"; spctl --assess --type execute -vv "$APP"; fi
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.target }}-uploads
           path: release/native-desktop/*
   publish:
-    needs: [core, android, ios, desktop]
+    needs: [core, android, ios, safari, desktop]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -145,12 +226,19 @@ jobs:
           path: uploads
           merge-multiple: true
       - name: Verify and assemble all packages
+        env:
+          WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+          MACOS_SIGNED: ${{ secrets.APPLE_CERTIFICATE != '' }}
+          MACOS_NOTARIZED: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+          SAFARI_SIGNED: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+          IOS_SIGNED: ${{ secrets.IOS_CERTIFICATE != '' && secrets.IOS_PROVISIONING_PROFILE != '' }}
         run: |
           python3 scripts/verify-release.py uploads
+          python3 scripts/release-notes.py /tmp/RELEASE-NOTES.md
           mkdir -p /tmp/complete/Writewell/downloads /tmp/complete/Writewell/source
           unzip -q uploads/Writewell-Source.zip -d /tmp/complete/Writewell/source
           cp uploads/* /tmp/complete/Writewell/downloads/
-          cp platforms/NATIVE-INSTALL.md /tmp/complete/Writewell/START-HERE.md
+          cp /tmp/RELEASE-NOTES.md /tmp/complete/Writewell/START-HERE.md
           (cd /tmp/complete && zip -qry "$GITHUB_WORKSPACE/uploads/Writewell-All-Platform-Builds.zip" Writewell)
           unzip -tq uploads/Writewell-All-Platform-Builds.zip
           (cd uploads && sha256sum * > SHA256SUMS.txt)
@@ -159,4 +247,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title 'Writewell - All Platform Builds' --latest --notes-file platforms/NATIVE-INSTALL.md
+          gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title 'Writewell - All Platform Builds' --latest --notes-file /tmp/RELEASE-NOTES.md

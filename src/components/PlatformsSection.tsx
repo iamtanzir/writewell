@@ -1,4 +1,4 @@
-import { Apple, Chrome, Download, Github, Globe, Monitor, Smartphone, Terminal } from "lucide-react";
+import { Apple, Chrome, Compass, Download, Github, Globe, Monitor, Smartphone, Terminal } from "lucide-react";
 import type { ComponentType } from "react";
 import { toast } from "sonner";
 
@@ -74,8 +74,15 @@ const PLATFORMS: Platform[] = [
     action: { kind: "link", href: releaseDownload("Writewell-Linux-x86_64.AppImage"), label: "Download AppImage" },
   },
   {
+    icon: Compass,
+    title: "Safari (Mac)",
+    body: "Safari extension with right-click “Check with Writewell” (Safari 16.4+).",
+    steps: "Unzip, open Writewell.app once, then turn on Writewell in Safari → Settings → Extensions. If it isn’t listed, enable Develop → “Allow Unsigned Extensions” first.",
+    action: { kind: "link", href: releaseDownload("Writewell-Extension-safari-macOS.zip"), label: "Download extension" },
+  },
+  {
     icon: Globe,
-    title: "Safari & any browser",
+    title: "Any browser",
     body: "Use the website, or install it as an app.",
     steps: "Safari on Mac: File → “Add to Dock”. Chrome or Edge: the install icon in the address bar.",
     action: { kind: "link", href: WEB_APP, label: "Open web app", web: true },

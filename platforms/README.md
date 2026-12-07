@@ -12,7 +12,8 @@ directly with the free LanguageTool service, so every package is 100% free.
 npm install
 bash scripts/build-standalone.sh
 bash scripts/build-capacitor.sh android # JDK 21, Android SDK 35
-bash scripts/build-capacitor.sh ios     # macOS, Xcode, CocoaPods
+bash scripts/build-capacitor.sh ios     # macOS, Xcode, CocoaPods (xcarchive + IPA)
+bash scripts/build-safari.sh            # macOS, Xcode (Safari Web Extension)
 bash scripts/build-tauri.sh x86_64-pc-windows-msvc
 bash scripts/build-tauri.sh aarch64-apple-darwin
 bash scripts/build-tauri.sh x86_64-apple-darwin
@@ -23,7 +24,7 @@ Build Tauri on the matching OS with Rust and the [OS prerequisites](https://v2.t
 
 Capacitor generates native projects in temporary staging, bundles the shared checker, and uses native HTTP, browser links and clipboard. Android APKs currently use debug signing for sideloading (not Play Store release signing). A persistent owner-controlled keystore is needed for reliable app updates. iOS IPA is compiled for physical devices but unsigned: it needs Apple signing through a sideloading tool or the owner's Apple Developer account. Store publication and signing are not automatic.
 
-Tauri apps are unsigned and can trigger OS warnings. Replacing Electron changes the storage origin; no old local app data is migrated. AI rewrite remains website-only because provider credentials must never ship in a native app. Browser extensions keep their existing build and capabilities.
+Tauri apps are code-signed (and notarized on macOS) when the signing secrets in `SIGNING.md` are set; without them they are unsigned and can trigger OS warnings. Replacing Electron changes the storage origin; no old local app data is migrated. AI rewrite remains website-only because provider credentials must never ship in a native app. Browser extensions keep their existing build and capabilities.
 
 ## Legacy packaging
 
@@ -56,5 +57,5 @@ The following scripts and folders remain for previous releases; the release work
 
 - Chrome Web Store / Edge Add-ons / Opera: upload `Writewell-Extension-chromium.zip`.
 - Firefox Add-ons (AMO): upload `Writewell-Extension-firefox.zip`.
-- Safari: on a Mac with Xcode run
-  `xcrun safari-web-extension-converter release/extension/chromium` and build the generated project.
+- Safari: on a Mac with Xcode run `bash scripts/build-safari.sh` after the standalone build;
+  it outputs `release/safari/Writewell-Extension-safari-macOS.zip`.

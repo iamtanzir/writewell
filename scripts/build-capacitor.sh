@@ -23,11 +23,39 @@ if [ "$TARGET" = android ]; then
   cp app/build/outputs/apk/debug/app-debug.apk "$ROOT/release/android/Writewell-Android.apk"
 else
   python3 "$ROOT/scripts/native-icons.py" ios "$ROOT/platforms/icons/icon-1024.png" "$WORK/ios"
+  # Archive build (Xcode .xcarchive), then package an IPA from it.
+  ARCHIVE="$WORK/Writewell.xcarchive"
   xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
-    -destination 'generic/platform=iOS' -derivedDataPath "$WORK/derived" \
-    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
+    -destination 'generic/platform=iOS' -derivedDataPath "$WORK/derived" -archivePath "$ARCHIVE" \
+    MARKETING_VERSION=2.0.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' archive
+  test -d "$ARCHIVE/Products/Applications/App.app"
   mkdir -p "$WORK/package/Payload"
-  cp -R "$WORK/derived/Build/Products/Release-iphoneos/App.app" "$WORK/package/Payload/Writewell.app"
+  APP="$WORK/package/Payload/Writewell.app"
+  cp -R "$ARCHIVE/Products/Applications/App.app" "$APP"
+  if [ -n "${IOS_CERTIFICATE:-}" ] && [ -n "${IOS_PROVISIONING_PROFILE:-}" ]; then
+    # Sign for real devices with the owner's Apple Distribution certificate and profile.
+    IDENTITY="$(bash "$ROOT/scripts/apple-keychain.sh" IOS_CERTIFICATE IOS_CERTIFICATE_PASSWORD | tail -n1)"
+    printf '%s' "$IOS_PROVISIONING_PROFILE" | base64 --decode > "$APP/embedded.mobileprovision"
+    security cms -D -i "$APP/embedded.mobileprovision" > "$WORK/profile.plist"
+    BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+    python3 - "$WORK/profile.plist" "$WORK/entitlements.plist" "$BUNDLE_ID" <<'PYEOF'
+import plistlib, sys
+profile = plistlib.load(open(sys.argv[1], "rb"))
+ent = profile["Entitlements"]
+team = profile["TeamIdentifier"][0]
+if ent.get("application-identifier", "").endswith("*"):
+    ent["application-identifier"] = f"{team}.{sys.argv[3]}"
+plistlib.dump(ent, open(sys.argv[2], "wb"))
+PYEOF
+    find "$APP" -depth \( -name '*.framework' -o -name '*.dylib' \) -print0 \
+      | xargs -0 -I{} codesign --force --timestamp --sign "$IDENTITY" {}
+    codesign --force --timestamp --sign "$IDENTITY" --entitlements "$WORK/entitlements.plist" "$APP"
+    codesign --verify --deep --strict "$APP"
+    echo "iOS: signed IPA"
+  else
+    echo "iOS: no signing certificate configured, IPA is unsigned"
+  fi
   (cd "$WORK/package" && zip -qry "$ROOT/release/ios/Writewell-iOS.ipa" Payload)
   unzip -tq "$ROOT/release/ios/Writewell-iOS.ipa"
+  (cd "$WORK" && ditto -c -k --keepParent Writewell.xcarchive "$ROOT/release/ios/Writewell-iOS.xcarchive.zip")
 fi

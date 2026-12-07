@@ -12,6 +12,7 @@ required = [
     "Writewell-macOS-AppleSilicon.zip", "Writewell-macOS-Intel.zip",
     "Writewell-Linux-x86_64.AppImage", "Writewell-Linux-amd64.deb", "Writewell-Linux-x64.tar.gz",
     "Writewell-Extension-chromium.zip", "Writewell-Extension-firefox.zip", "Writewell-Source.zip",
+    "Writewell-Extension-safari-macOS.zip", "Writewell-iOS.xcarchive.zip",
 ]
 for name in required:
     file = root / name
@@ -28,10 +29,16 @@ for name in required:
                 assert any(entry.endswith(".app/public/index.html") for entry in entries), "IPA missing bundled checker"
             if "Windows" in name:
                 assert archive.read("Writewell.exe")[:2] == b"MZ"
-            if "macOS" in name:
+            if "macOS" in name and "Extension" not in name:
                 assert any(entry.endswith("Contents/MacOS/writewell") for entry in entries), "Missing macOS binary"
-            if "Extension" in name:
+            if name == "Writewell-Extension-safari-macOS.zip":
+                assert any(".appex/" in entry for entry in entries), "Safari app missing extension"
+                assert any(entry.endswith("Contents/MacOS/Writewell") for entry in entries), "Safari container app missing binary"
+            elif "Extension" in name:
                 assert "manifest.json" in entries
+            if name.endswith(".xcarchive.zip"):
+                assert any(entry.endswith("Info.plist") and entry.count("/") == 1 for entry in entries), "Archive missing Info.plist"
+                assert any(entry.endswith("Products/Applications/App.app/App") for entry in entries), "Archive missing app"
             if name == "Writewell-Source.zip":
                 forbidden = base64.b64decode("bG92YWJsZQ==").lower()
                 for entry in entries:
