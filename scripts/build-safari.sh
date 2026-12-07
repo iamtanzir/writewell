@@ -20,6 +20,19 @@ xcrun safari-web-extension-converter "$WORK/ext" --project-location "$WORK/proje
 
 PROJ="$(find "$WORK/project" -maxdepth 3 -name '*.xcodeproj' | head -n1)"
 test -n "$PROJ"
+# Give the extension an identifier nested under the container app's.
+python3 - "$PROJ/project.pbxproj" <<'PYEOF'
+import re, sys
+path = sys.argv[1]
+text = open(path).read()
+def fix(m):
+    value = m.group(2).strip('"')
+    new = "com.tanzir.writewell.safari.Extension" if "extension" in value.lower() else "com.tanzir.writewell.safari"
+    return f"{m.group(1)}{new};"
+text = re.sub(r"(PRODUCT_BUNDLE_IDENTIFIER = )([^;]+);", fix, text)
+open(path, "w").write(text)
+print(sorted(set(re.findall(r"PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);", text))))
+PYEOF
 SCHEME="$(xcodebuild -list -json -project "$PROJ" | python3 -c 'import json,sys; s=json.load(sys.stdin)["project"]["schemes"]; print(next(x for x in s if "Extension" not in x))')"
 
 SIGNED=0
@@ -34,7 +47,7 @@ fi
 
 xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release \
   -destination 'generic/platform=macOS' -derivedDataPath "$WORK/derived" \
-  MARKETING_VERSION=2.0.0 "${SIGN[@]}" build
+  MARKETING_VERSION=2.0.0 MACOSX_DEPLOYMENT_TARGET=12.0 "${SIGN[@]}" build
 
 APP="$WORK/derived/Build/Products/Release/Writewell.app"
 test -d "$APP/Contents/PlugIns"

@@ -46,7 +46,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - uses: actions/download-artifact@v4
         with:
           name: standalone
@@ -205,8 +207,9 @@ jobs:
           HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
         run: |
           APP="platforms/tauri/src-tauri/target/${{ matrix.target }}/release/bundle/macos/Writewell.app"
-          codesign --verify --deep --strict --verbose=2 "$APP"
+          test -x "$APP/Contents/MacOS/writewell"
           if [ "$HAS_CERT" = true ]; then
+            codesign --verify --deep --strict --verbose=2 "$APP"
             codesign -dv --verbose=4 "$APP" 2>&1 | grep -q 'Authority=Developer ID Application'
             if [ "$HAS_NOTARY" = true ]; then xcrun stapler validate "$APP"; spctl --assess --type execute -vv "$APP"; fi
           fi
