@@ -118,6 +118,8 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Hide the hosting attribution badge injected outside the app root. */}
+        <style>{`#lovable-badge{display:none!important;visibility:hidden!important;pointer-events:none!important}`}</style>
       </head>
       <body>
         {children}
