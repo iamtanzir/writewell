@@ -14,7 +14,7 @@
 
 ---
 
-## ✨ Features
+## Features
 
 | | Feature | Description |
 |---|---|---|

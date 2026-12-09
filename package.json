@@ -11,6 +11,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "check:no-sparkle": "node scripts/check-no-sparkle.mjs",
+    "pretest": "node scripts/check-no-sparkle.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
