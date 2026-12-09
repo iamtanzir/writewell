@@ -60,15 +60,15 @@ All files: **[GitHub Releases](https://github.com/iamtanzir/writewell/releases)*
 
 | Platform | File | How to install |
 |---|---|---|
-| 🤖 Android 7+ | `Writewell-Android.apk` | Open the file, allow installing from your browser |
-| 🪟 Windows 10/11 | `Writewell-Windows-x64.zip` | Unzip → run `Writewell.exe` |
-| 🍎 macOS (M1–M4) | `Writewell-macOS-AppleSilicon.zip` | Unzip → move to Applications → right-click → Open |
-| 🍎 macOS (Intel) | `Writewell-macOS-Intel.zip` | Same as above |
-| 🐧 Linux x64 | `Writewell-Linux-x86_64.AppImage` or `.deb` | Make AppImage executable, or install the .deb |
-| 🌐 Chrome · Edge · Brave · Opera · Vivaldi | `Writewell-Extension-chromium.zip` | Unzip → extensions page → Developer mode → Load unpacked |
-| 🦊 Firefox 115+ | `Writewell-Extension-firefox.zip` | `about:debugging` → Load Temporary Add-on |
-| 📱 iPhone / iPad | `Writewell-iOS.ipa` | Unsigned: sign with AltStore/Sideloadly or your Apple Developer account |
-| 🧭 Safari (Mac) | — | Open the website → File → Add to Dock |
+| <img src="https://cdn.simpleicons.org/android/3DDC84" width="18" height="18" alt="Android" /> Android 7+ | `Writewell-Android.apk` | Open the file, allow installing from your browser |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows11/windows11-original.svg" width="18" height="18" alt="Windows" /> Windows 10/11 | `Writewell-Windows-x64.zip` | Unzip → run `Writewell.exe` |
+| <img src="https://cdn.simpleicons.org/apple/8B949E" width="18" height="18" alt="macOS" /> macOS (M1–M4) | `Writewell-macOS-AppleSilicon.zip` | Unzip → move to Applications → right-click → Open |
+| <img src="https://cdn.simpleicons.org/apple/8B949E" width="18" height="18" alt="macOS" /> macOS (Intel) | `Writewell-macOS-Intel.zip` | Same as above |
+| <img src="https://cdn.simpleicons.org/linux/FCC624" width="18" height="18" alt="Linux" /> Linux x64 | `Writewell-Linux-x86_64.AppImage` or `.deb` | Make AppImage executable, or install the .deb |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/chrome/chrome-original.svg" width="18" height="18" alt="Chrome" /> Chrome · Edge · Brave · Opera · Vivaldi | `Writewell-Extension-chromium.zip` | Unzip → extensions page → Developer mode → Load unpacked |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firefox/firefox-original.svg" width="18" height="18" alt="Firefox" /> Firefox 115+ | `Writewell-Extension-firefox.zip` | `about:debugging` → Load Temporary Add-on |
+| <img src="https://cdn.simpleicons.org/apple/8B949E" width="18" height="18" alt="iPhone and iPad" /> iPhone / iPad | `Writewell-iOS.ipa` | Unsigned: sign with AltStore/Sideloadly or your Apple Developer account |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/safari/safari-original.svg" width="18" height="18" alt="Safari" /> Safari (Mac) | — | Open the website → File → Add to Dock |
 
 ---
 
