@@ -19,14 +19,17 @@ export function StandaloneApp() {
   useEffect(attachNativeLinks, []);
   const initialText = readInitialText();
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="border-b bg-background/90">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+    <div
+      className="flex min-h-dvh flex-col overflow-x-clip bg-background"
+      style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <header className="border-b bg-background">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-3">
           <Logo href="#" />
-          <span className="hidden rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground sm:inline">
+          <span className="hidden shrink-0 whitespace-nowrap rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground md:inline">
             100% free
           </span>
-          <div className="ml-auto">
+          <div className="ml-auto flex shrink-0 items-center">
             <SupportButton compact />
           </div>
         </div>

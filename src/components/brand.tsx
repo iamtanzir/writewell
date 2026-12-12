@@ -2,14 +2,15 @@ import { Coffee, Github, PenLine } from "lucide-react";
 
 import { DEVELOPER } from "@/lib/credits";
 import { cn } from "@/lib/utils";
+import { APP_VERSION_LABEL } from "@/lib/version";
 
 export function Logo({ href = "#top" }: { href?: string }) {
   return (
-    <a href={href} className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+    <a href={href} className="flex min-w-0 items-center gap-2">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <PenLine className="h-4 w-4" strokeWidth={2.5} />
       </span>
-      <span className="font-display text-xl font-bold tracking-tight">writewell</span>
+      <span className="truncate font-display text-xl font-bold tracking-tight">writewell</span>
     </a>
   );
 }
@@ -20,13 +21,14 @@ export function SupportButton({ className, compact = false }: { className?: stri
       href={DEVELOPER.supportUrl}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={DEVELOPER.supportLabel}
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-md bg-highlight px-3 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5",
+        "inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-highlight px-3 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5",
         className,
       )}
     >
-      <Coffee className="h-4 w-4" />
-      {compact ? <span className="hidden sm:inline">{DEVELOPER.supportLabel}</span> : DEVELOPER.supportLabel}
+      <Coffee className="h-4 w-4 shrink-0" />
+      <span className={compact ? "hidden md:inline" : "hidden sm:inline"}>{DEVELOPER.supportLabel}</span>
     </a>
   );
 }
@@ -43,7 +45,9 @@ export function DeveloperCredit({ className }: { className?: string }) {
       >
         <Github className="h-4 w-4" /> {DEVELOPER.name}
       </a>
-      · Free forever
+      <span aria-hidden="true">·</span> Free forever
+      <span aria-hidden="true">·</span>
+      <span aria-label={`Version ${APP_VERSION_LABEL}`}>{APP_VERSION_LABEL}</span>
     </p>
   );
 }

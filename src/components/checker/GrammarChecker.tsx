@@ -1,4 +1,4 @@
-import { Check, ClipboardCopy, Loader2, RotateCcw, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { Check, CheckCheck, ClipboardCopy, FileText, Loader2, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -209,7 +209,7 @@ export function GrammarChecker({ check: checkProp, initialText = "", copy }: Gra
           {!text && (
             <div className="absolute bottom-6 left-9">
               <Button variant="outline" size="sm" onClick={loadSample} className="gap-2">
-                <Sparkles className="h-4 w-4" /> Try sample text
+                <FileText className="h-4 w-4" /> Try sample text
               </Button>
             </div>
           )}
@@ -318,7 +318,7 @@ export function GrammarChecker({ check: checkProp, initialText = "", copy }: Gra
         {visible.some((m) => m.replacements.length > 0) && (
           <div className="border-t p-4">
             <Button className="w-full gap-2" onClick={acceptAll}>
-              <Wand2 className="h-4 w-4" /> Accept all suggestions
+              <CheckCheck className="h-4 w-4" /> Accept all suggestions
             </Button>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { ClipboardCopy, Loader2, Wand2 } from "lucide-react";
+import { ClipboardCopy, Loader2, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -47,14 +47,14 @@ export function RewriteTool({ rewrite }: Props) {
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, MAX_REWRITE_LENGTH))}
           placeholder="Paste a paragraph you want to make clearer…"
-          className="min-h-[220px] flex-1 resize-y rounded-xl border bg-background p-4 text-base leading-relaxed outline-none focus:ring-2 focus:ring-ring"
+          className="min-h-[220px] flex-1 resize-y rounded-xl bg-muted/50 p-4 text-base leading-relaxed outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
         />
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted-foreground">
             {text.length.toLocaleString()}/{MAX_REWRITE_LENGTH.toLocaleString()} characters
           </span>
           <Button className="ml-auto gap-2" onClick={run} disabled={!text.trim() || busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {busy ? "Rewriting…" : "Rewrite clearly"}
           </Button>
         </div>
@@ -66,7 +66,7 @@ export function RewriteTool({ rewrite }: Props) {
             <ClipboardCopy className="h-4 w-4" /> Copy
           </Button>
         </div>
-        <div aria-live="polite" className="min-h-[220px] flex-1 whitespace-pre-wrap rounded-xl border bg-muted/60 p-4 text-base leading-relaxed">
+        <div aria-live="polite" className="min-h-[220px] flex-1 whitespace-pre-wrap rounded-xl bg-muted/60 p-4 text-base leading-relaxed">
           {error ? (
             <span className="text-destructive">{error}</span>
           ) : result ? (

@@ -138,11 +138,11 @@ export function PlatformsSection() {
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PLATFORMS.map((p) => (
             <div key={p.title} className="flex flex-col rounded-2xl border bg-background p-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-primary">
-                <p.icon className="h-5 w-5" />
-              </span>
-              <h3 className="mt-5 text-lg font-bold leading-snug">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+              <div className="flex items-center gap-3">
+                <p.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <h3 className="text-lg font-bold leading-snug">{p.title}</h3>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
               <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">{p.steps}</p>
               {p.action.kind === "download" && (
                 <Button

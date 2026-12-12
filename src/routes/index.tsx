@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpenCheck, Globe2, Lock, PenLine, SpellCheck2, Sparkles, Zap } from "lucide-react";
+import { BookOpenCheck, Focus, Globe2, Lock, PenLine, SpellCheck2, Zap } from "lucide-react";
 import { useCallback } from "react";
 
 import { DeveloperCredit, Logo, SupportButton } from "@/components/brand";
@@ -34,7 +34,7 @@ const FEATURES = [
   { icon: SpellCheck2, title: "Spelling", body: "Catch typos and misspelled words the moment you type them." },
   { icon: BookOpenCheck, title: "Grammar", body: "Fix subject-verb agreement, wrong articles, tense and confused words like their / there." },
   { icon: PenLine, title: "Punctuation", body: "Spot missing commas, apostrophes, doubled spaces and capitalization slips." },
-  { icon: Sparkles, title: "Clarity & style", body: "Trim repeated words and wordy phrases so your point lands faster." },
+  { icon: Focus, title: "Clarity & style", body: "Trim repeated words and wordy phrases so your point lands faster." },
   { icon: Globe2, title: "20+ languages", body: "English (US, UK, AU, CA), Spanish, French, German, Portuguese and many more." },
   { icon: Lock, title: "Private by design", body: "Your text is checked and never saved. No account, no tracking of what you write." },
 ];
@@ -71,9 +71,9 @@ function Index() {
   const rewriteFn = useServerFn(rewriteText);
   const check = useCallback((input: CheckInput) => checkOnServer({ data: input }), [checkOnServer]);
   return (
-    <div id="top" className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+    <div id="top" className="min-h-dvh overflow-x-clip bg-background">
+      <header className="sticky top-0 z-30 border-b bg-background">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-8 sm:px-5">
           <Logo />
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
             <a href="#features" className="hover:text-foreground">Features</a>
@@ -104,7 +104,7 @@ function Index() {
         <section className="px-5 pb-20 pt-14 sm:pt-16">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-4xl font-extrabold sm:text-6xl">Free Grammar Checker</h1>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+            <p className="mx-auto mt-5 max-w-[40rem] text-lg leading-relaxed text-muted-foreground">
               Write with confidence. Writewell spots grammar errors, spelling mistakes and punctuation issues in
               English and 20+ other languages — and helps make your writing clearer, all for free.
             </p>
@@ -129,10 +129,10 @@ function Index() {
             <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
                 <div key={f.title} className="rounded-2xl border bg-background p-6">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-primary">
-                    <f.icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-5 text-xl font-bold">{f.title}</h3>
+                  <div className="flex items-center gap-3">
+                    <f.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                    <h3 className="text-xl font-bold">{f.title}</h3>
+                  </div>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
                 </div>
               ))}
