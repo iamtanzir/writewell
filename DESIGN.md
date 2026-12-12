@@ -139,7 +139,7 @@ Mostly flat with one tonal layer: the checker card lifts off the page with a sin
 - **Button / primary**: 36px tall, 10×16px padding, 10px radius, green fill, white 600 label, hover darkens ~6%, `focus-visible` ring 2px primary at 40% offset 2px, disabled 50% opacity with no shadow.
 - **Button / outline**: white fill, 1px border, foreground label; hover fills `secondary`.
 - **Support button**: lime `highlight` fill, coffee icon + label, 36px tall. On phones the label hides and the button collapses to a 36×36 square icon button so the header never overflows.
-- **Header**: sticky on the landing page with a 90% background and blur; static in the app shell. Logo is a 32px green rounded tile with a pen icon plus the lowercase wordmark. Nothing in the header may overlap the wordmark.
+- **Header**: sticky on the landing page with a 90% background and blur; static in the app shell. Logo is the 32px green app tile (white `w`, lime full stop) plus the lowercase wordmark. Nothing in the header may overlap the wordmark.
 - **Checker card**: white, 1px border, 20px radius, editor on the left (440–500px tall), suggestion rail on the right at `lg`. The stats strip sits between them on a border-top row.
 - **Issue card**: tinted left border in the issue colour, original text struck-through, replacement in primary, accept/dismiss icon buttons at 32px.
 - **Badge**: pill, `secondary` fill, 12px 600 label, used for "100% free" — hidden below `md` so it can never squeeze the header.

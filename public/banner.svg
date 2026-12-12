@@ -23,16 +23,15 @@
   <circle cx="1128" cy="78" r="150" fill="#c1f354" opacity="0.16"/>
   <circle cx="120" cy="596" r="120" fill="#036f4f" opacity="0.06"/>
 
-  <!-- Signature mark -->
-  <g transform="translate(88 86) scale(0.74)" fill="none" stroke="#12855a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(10 0) skewX(-7)">
-      <path d="M10 24 C14 52 20 86 32 100 C44 114 52 84 58 62 C62 47 68 40 73 50 C80 64 86 96 98 102 C110 108 118 74 128 42 C132 29 136 24 142 26"/>
-      <ellipse cx="156" cy="96" rx="10" ry="8.5" transform="rotate(-14 156 96)" fill="#12855a" stroke="none"/>
-    </g>
-  </g>
+  <!-- App mark -->
+  <svg x="88" y="92" width="84" height="84" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="90" fill="#036f4f"/>
+    <path d="M116 151 L186 361 L255 215 L326 361 L395 151" fill="none" stroke="#ffffff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="404.5" cy="374.5" r="25" fill="#c1f354"/>
+  </svg>
 
   <!-- Wordmark -->
-  <text x="240" y="154" class="display" font-size="56" font-weight="800" letter-spacing="-1.6" fill="#0b1e1f">writewell</text>
+  <text x="196" y="154" class="display" font-size="56" font-weight="800" letter-spacing="-1.6" fill="#0b1e1f">writewell</text>
 
   <!-- Free pill -->
   <rect x="88" y="204" width="176" height="38" rx="19" fill="#eaf5ee"/>

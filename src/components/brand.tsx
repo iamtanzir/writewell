@@ -4,26 +4,25 @@ import { DEVELOPER } from "@/lib/credits";
 import { cn } from "@/lib/utils";
 import { APP_VERSION_LABEL } from "@/lib/version";
 
-/** The handwritten "w." signature mark, drawn in the current text colour. */
-export function SignatureMark({ className }: { className?: string }) {
+/** The Writewell app mark: green tile, white "w", lime full stop. */
+export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 180 120"
-      className={cn("h-7 w-auto", className)}
-      fill="none"
+      viewBox="0 0 512 512"
+      className={cn("h-8 w-8 shrink-0", className)}
       aria-hidden="true"
       focusable="false"
     >
-      <g transform="translate(10 0) skewX(-7)">
-        <path
-          d="M10 24 C14 52 20 86 32 100 C44 114 52 84 58 62 C62 47 68 40 73 50 C80 64 86 96 98 102 C110 108 118 74 128 42 C132 29 136 24 142 26"
-          stroke="currentColor"
-          strokeWidth="14"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <ellipse cx="156" cy="96" rx="10" ry="8.5" transform="rotate(-14 156 96)" fill="currentColor" />
-      </g>
+      <rect width="512" height="512" rx="90" fill="#036f4f" />
+      <path
+        d="M116 151 L186 361 L255 215 L326 361 L395 151"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="50"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="404.5" cy="374.5" r="25" fill="#c1f354" />
     </svg>
   );
 }
@@ -31,7 +30,7 @@ export function SignatureMark({ className }: { className?: string }) {
 export function Logo({ href = "#top" }: { href?: string }) {
   return (
     <a href={href} className="flex min-w-0 items-center gap-2">
-      <SignatureMark className="h-8 w-auto shrink-0 text-primary" />
+      <LogoMark />
       <span className="truncate font-display text-xl font-bold tracking-tight">writewell</span>
     </a>
   );
