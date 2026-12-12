@@ -1,6 +1,10 @@
 # 🖊️ Writewell — Free Grammar Checker
 
 <p align="center">
+  <img src="public/banner-wide.png" alt="Writewell — free grammar checker for Windows, macOS, Linux, Android, iOS and the browser" width="100%" />
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Price-100%25%20Free-brightgreen?style=for-the-badge" alt="100% Free" />
   <img src="https://img.shields.io/badge/Sign--up-None-blue?style=for-the-badge" alt="No Sign-up" />
   <img src="https://img.shields.io/badge/Platforms-Win%20%7C%20Mac%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-orange?style=for-the-badge" alt="All Platforms" />
