@@ -1,5 +1,5 @@
-<h1 align="center">
-  <img src="public/logo-w.svg?v=3" height="44" alt="w." align="middle" /> Writewell — Free Grammar Checker
+<h1>
+  <img src="public/logo-w.svg?v=3" height="36" alt="w." align="middle" /> Writewell — Free Grammar Checker
 </h1>
 
 <p align="center">

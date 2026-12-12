@@ -22,6 +22,87 @@ if [ "$TARGET" = android ]; then
     -e "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" \
     android/app/build.gradle
   rm -f android/app/build.gradle.bak
+  # Share-to-Writewell: the Capacitor template manifest has no SEND /
+  # PROCESS_TEXT filters and its MainActivity ignores shared text. Inject
+  # both so "Share → Check with Writewell" opens the checker pre-filled
+  # (the web shell reads the ?text= query param).
+  python3 - <<'PYEOF'
+path = "android/app/src/main/AndroidManifest.xml"
+s = open(path, encoding="utf-8").read()
+idx = s.find(".MainActivity")
+end = s.find("</activity>", idx)
+assert idx > 0 and end > idx, "MainActivity not found in generated manifest"
+act_start = s.rfind("<activity", 0, idx)
+if "windowSoftInputMode" not in s[act_start:end]:
+    name_end = s.find('"', s.find(".MainActivity", act_start)) + 1
+    attr = ' android:windowSoftInputMode="adjustResize"'
+    s = s[:name_end] + attr + s[name_end:]
+    end += len(attr)
+s = s[:end] + (
+    '            <intent-filter android:label="Check with Writewell">\n'
+    '                <action android:name="android.intent.action.SEND" />\n'
+    '                <category android:name="android.intent.category.DEFAULT" />\n'
+    '                <data android:mimeType="text/plain" />\n'
+    '            </intent-filter>\n'
+    '            <intent-filter android:label="Check with Writewell">\n'
+    '                <action android:name="android.intent.action.PROCESS_TEXT" />\n'
+    '                <category android:name="android.intent.category.DEFAULT" />\n'
+    '                <data android:mimeType="text/plain" />\n'
+    '            </intent-filter>\n'
+    "        "
+) + s[end:]
+s = s.replace("adjustUnspecified", "adjustResize")
+open(path, "w", encoding="utf-8").write(s)
+print("injected share intent-filters into AndroidManifest.xml")
+PYEOF
+  cat > android/app/src/main/java/com/tanzir/writewell/MainActivity.java <<'EOF'
+package com.tanzir.writewell;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.WebView;
+
+import com.getcapacitor.BridgeActivity;
+
+/** Writewell for Android — by Tanzir Ahmed. Capacitor shell + share handling. */
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        applySharedText(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        applySharedText(intent);
+    }
+
+    private void applySharedText(Intent intent) {
+        String text = sharedText(intent);
+        if (text == null || text.isEmpty() || getBridge() == null) return;
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        if (text.length() > 20000) text = text.substring(0, 20000);
+        String url = "https://localhost/?text=" + Uri.encode(text);
+        webView.post(() -> webView.loadUrl(url));
+    }
+
+    private static String sharedText(Intent intent) {
+        if (intent == null) return null;
+        CharSequence text = null;
+        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+            text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        } else if (Intent.ACTION_PROCESS_TEXT.equals(intent.getAction())) {
+            text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+        }
+        return text == null ? null : text.toString();
+    }
+}
+EOF
 fi
 npx cap sync "$TARGET"
 if [ "$TARGET" = android ]; then
