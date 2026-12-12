@@ -18,6 +18,10 @@
   No account. No paywall. No premium tier. Forever free.
 </p>
 
+<p align="center">
+  <strong>Live app:</strong> <a href="https://writewell.tanzir-ahmed.workers.dev">writewell.tanzir-ahmed.workers.dev</a>
+</p>
+
 ---
 
 ## Features

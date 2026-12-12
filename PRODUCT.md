@@ -50,7 +50,7 @@ Free forever, with the whole checker available before any account exists. The ch
 
 ## Evidence on Hand
 
-- Live app: the hosted web URL listed in `README.md` (landing page + checker).
+- Live app: `https://writewell.tanzir-ahmed.workers.dev` (landing page + checker).
 - Repository: `https://github.com/iamtanzir/writewell` (AGPL-3.0-or-later).
 - Release assets: APK, IPA, Windows/macOS/Linux installers, extension zips, source zip.
 - Copy sources: `src/routes/index.tsx` (landing), `src/components/checker/GrammarChecker.tsx`, `src/lib/credits.ts`.
