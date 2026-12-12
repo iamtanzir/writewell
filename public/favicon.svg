@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Writewell">
+  <rect width="64" height="64" rx="15" fill="#c1f354"/>
+  <svg x="8" y="16.5" width="48" height="32" viewBox="0 0 180 120">
+    <g transform="translate(10 0) skewX(-7)" fill="none" stroke="#05251e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 24 C14 52 20 86 32 100 C44 114 52 84 58 62 C62 47 68 40 73 50 C80 64 86 96 98 102 C110 108 118 74 128 42 C132 29 136 24 142 26"/>
+      <ellipse cx="156" cy="96" rx="10" ry="8.5" transform="rotate(-14 156 96)" fill="#05251e" stroke="none"/>
+    </g>
+  </svg>
+</svg>
