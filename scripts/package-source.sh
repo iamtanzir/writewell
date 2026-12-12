@@ -26,6 +26,9 @@ rm -rf "$STAGE/src/generated/ai-gateway" "$STAGE/src/ai-gateway.types.ts"
 sed -i "/@${BUILDER}.dev\\/ai-gateway/d" "$STAGE/package.json"
 rm -rf "$STAGE/.${BUILDER}" "$STAGE/AGENTS.md"
 sed -i "/@${BUILDER}.dev\\/vite-tanstack-config/d" "$STAGE/package.json"
+# The hosted-site badge workaround is meaningless outside the hosted deployment.
+rm -f "$STAGE/src/lib/host-badge.ts"
+sed -i '/HOST_BADGE_CSS/d' "$STAGE/src/routes/__root.tsx"
 rm -f "$STAGE/bun.lock" "$STAGE/bun.lockb" "$STAGE/package-lock.json"
 echo "legacy-peer-deps=true" > "$STAGE/.npmrc"
 cat > "$STAGE/.env.example" <<'ENV'

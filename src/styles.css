@@ -215,11 +215,3 @@
   text-underline-offset: 4px;
   transition: background-color 150ms ease;
 }
-
-/* Keep the published landing page clean: hide the hosting attribution badge.
-   The badge is injected by the host outside the app root, so target it by id. */
-#lovable-badge {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}

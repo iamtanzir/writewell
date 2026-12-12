@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { HOST_BADGE_CSS } from "@/lib/host-badge";
 
 function NotFoundComponent() {
   return (
@@ -119,7 +120,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {/* Hide the hosting attribution badge injected outside the app root. */}
-        <style>{`#lovable-badge{display:none!important;visibility:hidden!important;pointer-events:none!important}`}</style>
+        <style>{HOST_BADGE_CSS}</style>
       </head>
       <body>
         {children}
