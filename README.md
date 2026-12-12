@@ -1,4 +1,6 @@
-# 🖊️ Writewell — Free Grammar Checker
+<h1 align="center">
+  <img src="public/logo-w.svg" height="44" alt="w." align="middle" /> Writewell — Free Grammar Checker
+</h1>
 
 <p align="center">
   <img src="public/banner-wide.svg" alt="Writewell — free grammar checker for Windows, macOS, Linux, Android, iOS and the browser" width="100%" />

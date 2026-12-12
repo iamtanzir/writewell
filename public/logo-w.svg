@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120" viewBox="0 0 180 120" role="img" aria-label="Writewell signature mark">
+  <title>Writewell — w. signature mark</title>
+  <g transform="translate(10 0) skewX(-7)">
+    <path
+      d="M10 24 C14 52 20 86 32 100 C44 114 52 84 58 62 C62 47 68 40 73 50 C80 64 86 96 98 102 C110 108 118 74 128 42 C132 29 136 24 142 26"
+      fill="none"
+      stroke="#12855a"
+      stroke-width="14"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <ellipse cx="156" cy="96" rx="10" ry="8.5" transform="rotate(-14 156 96)" fill="#12855a"/>
+  </g>
+</svg>
