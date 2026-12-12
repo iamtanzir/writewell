@@ -24,11 +24,11 @@
   <circle cx="120" cy="596" r="120" fill="#036f4f" opacity="0.06"/>
 
   <!-- App mark -->
-  <svg x="88" y="92" width="84" height="84" viewBox="0 0 512 512">
+  <g transform="translate(88 92) scale(0.1640625)">
     <rect width="512" height="512" rx="90" fill="#036f4f"/>
     <path d="M116 151 L186 361 L255 215 L326 361 L395 151" fill="none" stroke="#ffffff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="404.5" cy="374.5" r="25" fill="#c1f354"/>
-  </svg>
+  </g>
 
   <!-- Wordmark -->
   <text x="196" y="154" class="display" font-size="56" font-weight="800" letter-spacing="-1.6" fill="#0b1e1f">writewell</text>
