@@ -89,21 +89,31 @@ const PLATFORMS: Platform[] = [
   },
 ];
 
-// Fetch then save, so downloads also work inside embedded previews.
+// Fetch then save, so downloads also work inside embedded previews. Always
+// pull from the latest GitHub release so buttons can never serve a stale
+// build that happens to sit in the repo.
 async function downloadFile(file: string) {
+  const url = releaseDownload(file);
   try {
-    const res = await fetch(`/downloads/${file}`);
+    const res = await fetch(url);
     if (!res.ok) throw new Error(String(res.status));
-    const url = URL.createObjectURL(await res.blob());
+    const blobUrl = URL.createObjectURL(await res.blob());
     const a = document.createElement("a");
-    a.href = url;
+    a.href = blobUrl;
     a.download = file;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
   } catch {
-    toast.error("The download didn't start. Please try again.");
+    // Fetch was blocked (e.g. CORS) — open the release asset directly.
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 }
 
