@@ -193,6 +193,13 @@
   li {
     text-wrap: pretty;
   }
+
+  /* Browsers dim placeholders by default; keep them at full strength so the
+     muted-foreground token meets contrast requirements. */
+  textarea::placeholder,
+  input::placeholder {
+    opacity: 1;
+  }
 }
 
 /* Editor underline overlay: the backdrop mirrors the textarea's text exactly. */

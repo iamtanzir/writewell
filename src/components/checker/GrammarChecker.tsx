@@ -353,8 +353,11 @@ function ScoreRing({ score, dim }: { score: number; dim: boolean }) {
   const r = 18;
   const c = 2 * Math.PI * r;
   return (
-    <div className={cn("relative h-12 w-12 shrink-0 transition-opacity", dim && "opacity-40")} aria-label={`Writing score ${score}`}>
-      <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
+    <div className="relative h-12 w-12 shrink-0" aria-label={`Writing score ${score}`}>
+      <svg
+        viewBox="0 0 44 44"
+        className={cn("h-12 w-12 -rotate-90 transition-opacity", dim && "opacity-40")}
+      >
         <circle cx="22" cy="22" r={r} fill="none" strokeWidth="4" className="stroke-border" />
         <circle
           cx="22"

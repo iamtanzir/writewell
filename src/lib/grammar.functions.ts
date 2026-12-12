@@ -12,5 +12,5 @@ const inputSchema = z.object({
 // Website version: the check runs on the server. Standalone apps call
 // runLanguageToolCheck directly.
 export const checkText = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => inputSchema.parse(data))
+  .validator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data }): Promise<CheckResult> => runLanguageToolCheck(data));
