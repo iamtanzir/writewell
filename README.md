@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <img src="public/banner-wide.svg?v=3" alt="Writewell — free grammar checker for Windows, macOS, Linux, Android, iOS and the browser" width="100%" />
+  <img src="public/banner.svg?v=2" alt="Writewell — free grammar checker for Windows, macOS, Linux, Android, iOS and the browser" width="100%" />
 </p>
 
 <p align="center">
