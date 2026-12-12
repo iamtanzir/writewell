@@ -44,6 +44,12 @@ npm test        # run tests
 
 ---
 
+## Version
+
+Current app version: **v2.0.0**. The version changes only on an explicit request; small updates keep the same version. See [VERSIONING.md](VERSIONING.md).
+
+---
+
 ## 🧩 How It Works
 
 ```
