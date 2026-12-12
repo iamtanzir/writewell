@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+VERSION="$(node -p "require('./version.json').version")"
+BUILD="$(node -p "require('./version.json').build")"
 TARGET="${1:?usage: build-capacitor.sh android|ios}"
 WORK="${WORK_DIR:-${RUNNER_TEMP:-/tmp}/writewell-capacitor}"
 case "$TARGET" in android|ios) ;; *) exit 2 ;; esac
@@ -13,6 +15,14 @@ cp -r dist-standalone/. "$WORK/www/"
 cd "$WORK"
 npm install --no-audit --no-fund
 npx cap add "$TARGET"
+if [ "$TARGET" = android ]; then
+  # Keep the installed app version aligned with version.json.
+  sed -i.bak \
+    -e "s/versionCode [0-9][0-9]*/versionCode $BUILD/" \
+    -e "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" \
+    android/app/build.gradle
+  rm -f android/app/build.gradle.bak
+fi
 npx cap sync "$TARGET"
 if [ "$TARGET" = android ]; then
   # Keep launcher icons aligned with the shared app identity.
@@ -27,7 +37,7 @@ else
   ARCHIVE="$WORK/Writewell.xcarchive"
   xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
     -destination 'generic/platform=iOS' -derivedDataPath "$WORK/derived" -archivePath "$ARCHIVE" \
-    MARKETING_VERSION=2.0.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' archive
+    MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' archive
   test -d "$ARCHIVE/Products/Applications/App.app"
   mkdir -p "$WORK/package/Payload"
   APP="$WORK/package/Payload/Writewell.app"

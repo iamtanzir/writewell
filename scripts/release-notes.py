@@ -4,6 +4,7 @@ Usage: release-notes.py <out.md>  (reads WINDOWS_SIGNED, MACOS_SIGNED,
 MACOS_NOTARIZED, IOS_SIGNED, SAFARI_SIGNED as "true"/"false")."""
 import os
 import sys
+import json
 
 flag = lambda name: os.environ.get(name, "false").lower() == "true"
 win, mac, notarized, ios, safari = (flag(n) for n in ("WINDOWS_SIGNED", "MACOS_SIGNED", "MACOS_NOTARIZED", "IOS_SIGNED", "SAFARI_SIGNED"))
@@ -32,6 +33,8 @@ safari_text = (
 )
 
 notes = f"""# Writewell — All Platform Builds
+
+**Version:** v{json.load(open("version.json", encoding="utf-8"))["version"]}
 
 100% free. Developer: **Tanzir Ahmed** — https://github.com/iamtanzir
 

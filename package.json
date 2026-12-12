@@ -14,7 +14,9 @@
     "check:no-sparkle": "node scripts/check-no-sparkle.mjs",
     "pretest": "node scripts/check-no-sparkle.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "version:sync": "node scripts/sync-version.mjs",
+    "version:set": "node scripts/sync-version.mjs --set"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -104,5 +106,6 @@
     "typescript-eslint": "^8.56.1",
     "vite": "8.1.5",
     "vitest": "^4.1.10"
-  }
+  },
+  "version": "2.0.0"
 }

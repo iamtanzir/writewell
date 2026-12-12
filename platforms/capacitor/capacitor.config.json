@@ -3,6 +3,9 @@
   "appName": "Writewell",
   "webDir": "www",
   "server": { "androidScheme": "https" },
-  "android": { "allowMixedContent": false },
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
   "ios": { "contentInset": "automatic" }
 }

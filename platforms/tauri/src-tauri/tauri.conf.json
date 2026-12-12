@@ -3,9 +3,20 @@
   "productName": "Writewell",
   "version": "2.0.0",
   "identifier": "com.tanzir.writewell.desktop",
-  "build": { "frontendDist": "../../../dist-standalone" },
+  "build": {
+    "frontendDist": "../../../dist-standalone"
+  },
   "app": {
-    "windows": [{ "label": "main", "title": "Writewell", "width": 1280, "height": 880, "minWidth": 420, "minHeight": 560 }],
+    "windows": [
+      {
+        "label": "main",
+        "title": "Writewell",
+        "width": 1280,
+        "height": 880,
+        "minWidth": 420,
+        "minHeight": 560
+      }
+    ],
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src ipc: http://ipc.localhost https://api.languagetool.org"
     }
@@ -13,12 +24,31 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["../../icons/icon-32.png", "../../icons/icon-128.png", "../../icons/icon-256.png", "../../icons/icon.icns", "../../icons/icon.ico"],
+    "icon": [
+      "../../icons/icon-32.png",
+      "../../icons/icon-128.png",
+      "../../icons/icon-256.png",
+      "../../icons/icon.icns",
+      "../../icons/icon.ico"
+    ],
     "copyright": "Copyright © 2026 Tanzir Ahmed",
     "shortDescription": "100% free grammar checker",
     "category": "Productivity",
-    "windows": { "nsis": { "installMode": "currentUser" } },
-    "macOS": { "minimumSystemVersion": "10.15" },
-    "linux": { "deb": { "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"] } }
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0"
+        ]
+      }
+    }
   }
 }

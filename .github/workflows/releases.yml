@@ -253,5 +253,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="native-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title 'Writewell - All Platform Builds' --latest --notes-file /tmp/RELEASE-NOTES.md
+          version="$(python3 -c "import json;print(json.load(open('version.json'))['version'])")"
+          tag="v$version"
+          title="Writewell v$version - All Platform Builds"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Same app version, new build: replace the assets in place so
+            # releases/latest/download/* keeps working and the tag stays clean.
+            gh release upload "$tag" uploads/* --clobber
+            gh release edit "$tag" --title "$title" --notes-file /tmp/RELEASE-NOTES.md --latest
+          else
+            gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title "$title" --latest --notes-file /tmp/RELEASE-NOTES.md
+          fi
