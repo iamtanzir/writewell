@@ -15,6 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Fail if committed versions drift from version.json
+        run: |
+          node scripts/sync-version.mjs
+          git diff --exit-code
       - name: Prepare and test shared app
         run: |
           bash scripts/prepare-public-build.sh
@@ -264,3 +268,11 @@ jobs:
           else
             gh release create "$tag" uploads/* --target "$GITHUB_SHA" --title "$title" --latest --notes-file /tmp/RELEASE-NOTES.md
           fi
+          # Legacy run-id releases (native-*, build-*) confuse download tools
+          # and serve stale builds: delete them so only vX.Y.Z tags remain.
+          for old_tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^(native|build)-[0-9]+-[0-9]+$' || true); do
+            if [ "$old_tag" != "$tag" ]; then
+              echo "Deleting legacy release $old_tag"
+              gh release delete "$old_tag" --yes --cleanup-tag
+            fi
+          done

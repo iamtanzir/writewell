@@ -6,6 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+VERSION="$(node -p "require('./version.json').version")"
+BUILD="$(node -p "require('./version.json').build")"
 OUT="$ROOT/release/safari"
 WORK="${WORK_DIR:-${RUNNER_TEMP:-/tmp}/writewell-safari}"
 test -s dist-standalone/index.html
@@ -47,7 +49,7 @@ fi
 
 xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release \
   -destination 'generic/platform=macOS' -derivedDataPath "$WORK/derived" \
-  MARKETING_VERSION=2.0.0 MACOSX_DEPLOYMENT_TARGET=12.0 "${SIGN[@]}" build
+  MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" MACOSX_DEPLOYMENT_TARGET=12.0 "${SIGN[@]}" build
 
 APP="$WORK/derived/Build/Products/Release/Writewell.app"
 test -d "$APP/Contents/PlugIns"

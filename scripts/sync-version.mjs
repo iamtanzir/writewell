@@ -85,4 +85,11 @@ if (fs.existsSync(path.join(root, plistPath))) {
   write(plistPath, plist);
 }
 
-console.log(`synced version ${data.version} (build ${data.build}) to ${jsonFiles.length + 2} files`);
+const cargoPath = "platforms/tauri/src-tauri/Cargo.toml";
+if (fs.existsSync(path.join(root, cargoPath))) {
+  let cargo = read(cargoPath);
+  cargo = cargo.replace(/^version = "[^"]+"/m, `version = "${data.version}"`);
+  write(cargoPath, cargo);
+}
+
+console.log(`synced version ${data.version} (build ${data.build}) to ${jsonFiles.length + 3} files`);
