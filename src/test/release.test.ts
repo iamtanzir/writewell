@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { DEVELOPER } from "@/lib/credits";
 import { APP_VERSION, APP_VERSION_LABEL } from "@/lib/version";
 import pkg from "../../package.json";
 import versionInfo from "../../version.json";
@@ -36,5 +37,12 @@ describe("release integrity", () => {
     expect(existsSync(png)).toBe(true);
     // PNG magic bytes: social crawlers reject the SVG banners.
     expect(readFileSync(png).subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  });
+
+  it("keeps the documented live URL in step with the deployed site", () => {
+    expect(DEVELOPER.site).toMatch(/^https:\/\/[a-z0-9.-]+\.workers\.dev$/);
+    for (const doc of ["README.md", "PRODUCT.md"]) {
+      expect(read(doc)).toContain(DEVELOPER.site);
+    }
   });
 });

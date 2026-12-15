@@ -12,11 +12,12 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { DEVELOPER } from "@/lib/credits";
 import { HOST_BADGE_CSS } from "@/lib/host-badge";
 
 // Canonical web deployment, used for absolute social-preview URLs (Open Graph
 // requires absolute image URLs). Native shells never render these tags.
-const SITE_URL = "https://writewell.tanzir-ahmed.workers.dev";
+const SITE_URL = DEVELOPER.site;
 
 function NotFoundComponent() {
   return (
