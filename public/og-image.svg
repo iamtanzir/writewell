@@ -1,19 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Writewell logo">
   <title>Writewell</title>
-  <desc>Writewell W. mark with the tagline: free grammar, spelling and punctuation checker.</desc>
+  <desc>Writewell W. mark only.</desc>
   <rect width="1200" height="630" fill="#05231b"/>
-  <circle cx="600" cy="300" r="430" fill="#0a4030" opacity="0.55"/>
-  <circle cx="600" cy="300" r="300" fill="#0c4a37" opacity="0.5"/>
-  <!-- W. mark: same vector as public/logo-w.svg, scaled 240/512 -->
-  <g transform="translate(480 84) scale(0.46875)">
+  <!-- W. mark: same vector as public/logo-w.svg, scaled 360/512 and centered -->
+  <g transform="translate(420 135) scale(0.703125)">
     <rect width="512" height="512" rx="90" fill="#036f4f"/>
     <g fill="none" stroke="#ffffff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">
       <path d="M116 151 L186 361 L255 215 L326 361 L395 151"/>
     </g>
     <circle cx="404.5" cy="374.5" r="25" fill="#c1f354"/>
   </g>
-  <text x="600" y="470" text-anchor="middle" font-family="Bricolage Grotesque, Figtree, Segoe UI, system-ui, sans-serif" font-size="76" font-weight="700" letter-spacing="-1" fill="#ffffff">Writewell</text>
-  <text x="600" y="528" text-anchor="middle" font-family="Figtree, Segoe UI, system-ui, sans-serif" font-size="30" fill="#c6f16d">Free grammar, spelling &amp; punctuation checker</text>
-  <text x="72" y="600" font-family="Figtree, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="600" fill="#9db8ab">github.com/iamtanzir/writewell</text>
-  <text x="1128" y="600" text-anchor="end" font-family="Figtree, Segoe UI, system-ui, sans-serif" font-size="22" fill="#9db8ab">100% free · no sign-up</text>
 </svg>
