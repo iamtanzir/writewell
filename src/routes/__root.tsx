@@ -14,6 +14,10 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { HOST_BADGE_CSS } from "@/lib/host-badge";
 
+// Canonical web deployment, used for absolute social-preview URLs (Open Graph
+// requires absolute image URLs). Native shells never render these tags.
+const SITE_URL = "https://writewell.tanzir-ahmed.workers.dev";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -85,7 +89,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Writewell — Free Grammar Checker" },
       { property: "og:description", content: "A 100% free grammar, spelling and punctuation checker." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:site_name", content: "Writewell" },
+      { property: "og:image", content: `${SITE_URL}/og-image.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Writewell — free grammar, spelling and punctuation checker" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       { name: "theme-color", content: "#167054" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
