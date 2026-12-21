@@ -14,7 +14,7 @@
 - Fresh clone `ab596e5`: tsc 0, 15/15 tests, `npm run build` and `build:dev` green.
 - `ARTIFACTS.md`: all 19 v2.0.0 assets hashed locally and matched against the release `SHA256SUMS.txt`.
 - `.github/workflows/ci.yml`: push/PR gate (version drift, tsc, tests, build) added; first run 50747400001 green.
-- `bun.lock` regenerated for zod 4.6.7 (the deploy platform's `bun install --frozen-lockfile` had failed on it); CI now runs that exact command as a gate.
+- `bun.lock` regenerated for zod 4.6.7 (the deploy platform's `bun install --frozen-lockfile` had failed on it); CI now runs that exact command as a gate (run 50751395618 green).
 
 ## Next move
 

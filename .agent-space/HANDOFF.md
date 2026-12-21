@@ -1,7 +1,7 @@
 # HANDOFF
 
 - **Date:** 2026-12-21
-- **Commit:** 2e64504 (main)
+- **Commit:** 84d4224 (main, CI-verified)
 
 ## Done
 
@@ -15,6 +15,7 @@
 - Local gates on ab596e5: `npx tsc --noEmit` exit 0; `npm test` 15/15; `npm run build` and `build:dev` green.
 - Release run 49052690966 (commit 3b93a16): all jobs green; artifacts internally 2.0.0.
 - CI run 50747400001 (commit 2e64504, workflow `ci.yml`): success.
+- CI run 50751395618 (commit 84d4224): `check` and `bun-lockfile` jobs green; the deploy platform's frozen bun install now passes.
 - Live: both worker URLs return 200 and their `og:image` PNG returns 200.
 
 ## Not verified
