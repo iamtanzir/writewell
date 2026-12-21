@@ -36,3 +36,16 @@ jobs:
         run: npm test -- --maxWorkers=2
       - name: Production build
         run: npm run build
+
+  # The deploy platform installs with bun and a frozen lockfile. If bun.lock
+  # drifts from package.json, deployment fails there; catch it here instead.
+  bun-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Fail if bun.lock drifts from package.json
+        run: bun install --frozen-lockfile
