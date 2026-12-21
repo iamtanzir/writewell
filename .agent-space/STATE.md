@@ -13,13 +13,12 @@
 - Regression tests: `src/test/release.test.ts` (version sync, latest/download URLs, OG image, docs URL); 15/15 tests pass.
 - Fresh clone `ab596e5`: tsc 0, 15/15 tests, `npm run build` and `build:dev` green.
 - `ARTIFACTS.md`: all 19 v2.0.0 assets hashed locally and matched against the release `SHA256SUMS.txt`.
-- `.github/workflows/ci.yml`: push/PR gate (version drift, tsc, tests, build) added.
+- `.github/workflows/ci.yml`: push/PR gate (version drift, tsc, tests, build) added; first run 50747400001 green.
 
 ## Next move
 
-1. Watch the first CI run on the pushed commit until green.
-2. Owner decision: consolidate the duplicate workers (`writewell` vs `iamtanzir-writewell`) to one.
-3. Re-dispatch the release workflow when native artifacts should match the latest main.
+1. Owner decision: consolidate the duplicate workers (`writewell` vs `iamtanzir-writewell`) to one.
+2. Re-dispatch the release workflow when native artifacts should match the latest main.
 
 ## Blockers / not testable here
 
