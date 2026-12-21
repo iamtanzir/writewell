@@ -1,0 +1,24 @@
+# Evidence · 2026-12-21 · fresh clone baseline (ab596e5)
+
+Working copy: fresh clone of https://github.com/iamtanzir/writewell at ab596e5
+(the previous temp clone was partially pruned; nothing was lost, everything was pushed).
+
+Commands and results:
+
+```
+npx tsc --noEmit            -> exit 0
+npm test                   -> Test Files 4 passed (4), Tests 15 passed (15)
+npm run build              -> exit 0 (nitro build)
+npm run build:dev          -> exit 0 (nitro build)
+```
+
+Install line: `npm install --legacy-peer-deps` (required by peer ranges).
+
+Live deployment check (2026-12-15, before this clone):
+
+```
+https://writewell.tanzir-ahmed.workers.dev            -> 200, og:image PNG 200
+https://iamtanzir-writewell.tanzir-ahmed.workers.dev  -> 200, og:image PNG 200
+```
+
+Last release run: 49052690966 (commit 3b93a16) - all jobs success.

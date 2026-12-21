@@ -1,0 +1,38 @@
+name: CI
+
+# Harness gate: every pushed commit and PR must pass the same checks a
+# release build relies on. The release workflow stays manual.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Fail if committed versions drift from version.json
+        run: |
+          node scripts/sync-version.mjs
+          git diff --exit-code
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests (includes the sparkle guard)
+        run: npm test -- --maxWorkers=2
+      - name: Production build
+        run: npm run build
